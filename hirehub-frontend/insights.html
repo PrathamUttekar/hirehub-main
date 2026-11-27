@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Insights — HireHub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']}}}}</script>
+  <style>
+    body{background:#060B18;font-family:'Inter',sans-serif;}
+    .glass{background:rgba(255,255,255,0.04);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.08);}
+    .btn-primary{background:linear-gradient(135deg,#2563EB,#7C3AED);}
+    .sidebar-link{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:500;color:#9CA3AF;transition:all 0.2s;cursor:pointer;border:1px solid transparent;}
+    .sidebar-link:hover,.sidebar-link.active{background:rgba(37,99,235,0.12);color:#60A5FA;border-color:rgba(37,99,235,0.2);}
+    .sidebar-link.active{color:white;}
+    .stat-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:20px 24px;}
+    ::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:#0A0F1E;}::-webkit-scrollbar-thumb{background:#2563EB;border-radius:3px;}
+  </style>
+</head>
+<body class="text-gray-100 min-h-screen flex">
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="hidden lg:flex flex-col w-64 flex-shrink-0 glass border-r border-white/5 min-h-screen p-5">
+  <a href="index.html" class="flex items-center gap-2 mb-8 px-2">
+    <div class="w-8 h-8 rounded-lg btn-primary flex items-center justify-center"><i class="fa-solid fa-briefcase text-white text-sm"></i></div>
+    <span class="text-xl font-bold text-white">Hire<span class="text-blue-500">Hub</span></span>
+  </a>
+  <div class="glass rounded-xl p-4 mb-6 border border-white/5">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center font-bold text-sm" id="avatar">U</div>
+      <div><p class="text-white font-semibold text-sm" id="sidebar-name">User</p><p class="text-blue-400 text-xs" id="sidebar-role">Job Seeker</p></div>
+    </div>
+  </div>
+  <nav class="space-y-1 flex-1" id="sidebar-nav"></nav>
+  <button onclick="logout()" class="sidebar-link mt-4 text-red-400 hover:bg-red-500/10 hover:text-red-300" style="border-color:transparent">
+    <i class="fa-solid fa-right-from-bracket w-4"></i> Logout
+  </button>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="flex-1 min-w-0 p-6 lg:p-8">
+  <div class="mb-8">
+    <h1 class="text-2xl font-bold text-white mb-1">📊 Your Insights</h1>
+    <p class="text-gray-400 text-sm" id="insights-subtitle">Visualizing your job application journey</p>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8" id="stat-cards">
+    <div class="stat-card flex items-center gap-4">
+      <div class="w-10 h-10 bg-blue-500/10 border border-blue-500/20 rounded-xl flex items-center justify-center"><i class="fa-solid fa-paper-plane text-blue-400"></i></div>
+      <div><p class="text-2xl font-black text-white" id="s-total">—</p><p class="text-gray-400 text-xs" id="s-total-label">Total Applied</p></div>
+    </div>
+    <div class="stat-card flex items-center gap-4">
+      <div class="w-10 h-10 bg-green-500/10 border border-green-500/20 rounded-xl flex items-center justify-center"><i class="fa-solid fa-check text-green-400"></i></div>
+      <div><p class="text-2xl font-black text-green-400" id="s-selected">—</p><p class="text-gray-400 text-xs" id="s-selected-label">Selected</p></div>
+    </div>
+    <div class="stat-card flex items-center gap-4">
+      <div class="w-10 h-10 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center justify-center"><i class="fa-solid fa-xmark text-red-400"></i></div>
+      <div><p class="text-2xl font-black text-red-400" id="s-rejected">—</p><p class="text-gray-400 text-xs" id="s-rejected-label">Rejected</p></div>
+    </div>
+    <div class="stat-card flex items-center gap-4">
+      <div class="w-10 h-10 bg-purple-500/10 border border-purple-500/20 rounded-xl flex items-center justify-center"><i class="fa-solid fa-percent text-purple-400"></i></div>
+      <div><p class="text-2xl font-black text-purple-400" id="s-rate">—</p><p class="text-gray-400 text-xs" id="s-rate-label">Success Rate</p></div>
+    </div>
+  </div>
+
+  <!-- Charts Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+    <!-- Donut Chart -->
+    <div class="glass rounded-2xl p-6 border border-white/5">
+      <h3 class="text-white font-semibold mb-1" id="donut-title">Application Status Breakdown</h3>
+      <p class="text-gray-500 text-xs mb-5" id="donut-sub">Distribution of your applications</p>
+      <div class="flex items-center justify-center">
+        <canvas id="donutChart" width="220" height="220" style="max-width:220px;max-height:220px;"></canvas>
+      </div>
+      <div class="flex justify-center gap-5 mt-5" id="donut-legend"></div>
+    </div>
+
+    <!-- Bar Chart -->
+    <div class="glass rounded-2xl p-6 border border-white/5">
+      <h3 class="text-white font-semibold mb-1" id="bar-title">Activity Over Time</h3>
+      <p class="text-gray-500 text-xs mb-5" id="bar-sub">Last 7 days</p>
+      <canvas id="barChart" height="220"></canvas>
+    </div>
+
+    <!-- Line Chart (full width) -->
+    <div class="glass rounded-2xl p-6 border border-white/5 lg:col-span-2">
+      <h3 class="text-white font-semibold mb-1" id="line-title">Cumulative Progress</h3>
+      <p class="text-gray-500 text-xs mb-5" id="line-sub">Your journey over time</p>
+      <canvas id="lineChart" height="120"></canvas>
+    </div>
+
+  </div>
+</main>
+
+<script>
+  const BASE_URL = "http://localhost:8080/api";
+  const token  = localStorage.getItem("token");
+  const userId = localStorage.getItem("userId");
+  const role   = localStorage.getItem("role") || "USER";
+  const name   = localStorage.getItem("name") || "User";
+
+  // Auth guard — redirect to login only if token is truly missing
+  if (!token || !userId) { window.location.href = "login.html"; }
+
+  document.getElementById("sidebar-name").textContent = name;
+  document.getElementById("avatar").textContent = name.split(' ').map(n=>n[0]).join('').toUpperCase().slice(0,2);
+
+  const isRecruiter = (role === "RECRUITER" || role === "ADMIN");
+  document.getElementById("sidebar-role").textContent = isRecruiter ? "Recruiter" : "Job Seeker";
+  document.getElementById("sidebar-role").className   = isRecruiter ? "text-purple-400 text-xs" : "text-blue-400 text-xs";
+
+  // Build sidebar links based on role
+  const navLinks = isRecruiter
+    ? [["fa-gauge","Overview","recruiter-dashboard.html"],["fa-list","My Jobs","recruiter-dashboard.html"],["fa-users","Applicants","recruiter-dashboard.html"],["fa-chart-bar","Insights","insights.html"]]
+    : [["fa-file-alt","My Applications","dashboard.html"],["fa-magnifying-glass","Browse Jobs","jobs.html"],["fa-chart-line","Insights","insights.html"]];
+
+  document.getElementById("sidebar-nav").innerHTML = navLinks.map(([icon,label,href]) =>
+    `<a href="${href}" class="sidebar-link ${href==='insights.html'?'active':''}"><i class="fa-solid ${icon} w-4"></i> ${label}</a>`
+  ).join('');
+
+  function logout() { localStorage.clear(); window.location.href = "login.html"; }
+
+
+  const chartDefaults = { color:"rgba(255,255,255,0.6)", grid:{ color:"rgba(255,255,255,0.05)" } };
+  Chart.defaults.color = "rgba(255,255,255,0.5)";
+  Chart.defaults.borderColor = "rgba(255,255,255,0.05)";
+
+  async function loadInsights() {
+    let apps = [];
+    try {
+      const endpoint = isRecruiter ? `/applications/recruiter/${userId}` : `/applications/user/${userId}`;
+      const res = await fetch(BASE_URL + endpoint, { headers: { Authorization: "Bearer " + token } });
+      if (res.ok) apps = await res.json();
+    } catch {}
+
+    if (isRecruiter) renderRecruiterInsights(apps);
+    else renderCandidateInsights(apps);
+  }
+
+  function calculateChartData(apps) {
+    const days = [];
+    const dailyCounts = [0,0,0,0,0,0,0];
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    
+    for(let i=6; i>=0; i--) {
+      const d = new Date(today);
+      d.setDate(d.getDate() - i);
+      days.push(d.toLocaleDateString('en-US', {weekday:'short'}));
+    }
+    
+    let olderAppsCount = 0;
+    apps.forEach(app => {
+      if (app.appliedDate) {
+        const appDate = new Date(app.appliedDate);
+        appDate.setHours(0,0,0,0);
+        const diffDays = Math.floor((today - appDate) / (1000 * 60 * 60 * 24));
+        
+        if (diffDays >= 0 && diffDays <= 6) {
+          dailyCounts[6 - diffDays]++;
+        } else if (diffDays > 6) {
+          olderAppsCount++;
+        }
+      }
+    });
+    
+    const cumulativeCounts = [];
+    let sum = olderAppsCount;
+    for(let i=0; i<7; i++) {
+      sum += dailyCounts[i];
+      cumulativeCounts.push(sum);
+    }
+    
+    return { days, dailyCounts, cumulativeCounts };
+  }
+
+  function renderCandidateInsights(apps) {
+    const total = apps.length;
+    const selected = apps.filter(a=>a.status==="SELECTED").length;
+    const rejected = apps.filter(a=>a.status==="REJECTED").length;
+    const pending = apps.filter(a=>a.status==="APPLIED").length;
+    const rate = total > 0 ? Math.round((selected/total)*100) : 0;
+
+    document.getElementById("s-total").textContent = total || "0";
+    document.getElementById("s-selected").textContent = selected || "0";
+    document.getElementById("s-rejected").textContent = rejected || "0";
+    document.getElementById("s-rate").textContent = rate + "%";
+
+    // Donut
+    drawDonut([pending, selected, rejected], ["Pending","Selected","Rejected"], ["#3B82F6","#10B981","#EF4444"]);
+
+    // Activity over time & Cumulative Progress (Real Data)
+    const { days, dailyCounts, cumulativeCounts } = calculateChartData(apps);
+    drawBar(days, dailyCounts, "Applications Submitted", "#3B82F6");
+    drawLine(days, cumulativeCounts, "Total Applications", "#7C3AED");
+  }
+
+  function renderRecruiterInsights(apps) {
+    const total = apps.length;
+    const selected = apps.filter(a=>a.status==="SELECTED").length;
+    const rejected = apps.filter(a=>a.status==="REJECTED").length;
+    const pending = apps.filter(a=>a.status==="APPLIED").length;
+    const rate = total > 0 ? Math.round((selected/total)*100) : 0;
+
+    document.getElementById("s-total-label").textContent = "Total Applicants";
+    document.getElementById("s-selected-label").textContent = "Selected";
+    document.getElementById("s-rejected-label").textContent = "Rejected";
+    document.getElementById("s-rate-label").textContent = "Selection Rate";
+    document.getElementById("insights-subtitle").textContent = "Your hiring pipeline at a glance";
+
+    document.getElementById("s-total").textContent = total || "0";
+    document.getElementById("s-selected").textContent = selected || "0";
+    document.getElementById("s-rejected").textContent = rejected || "0";
+    document.getElementById("s-rate").textContent = rate + "%";
+
+    // Group applicants by job
+    const jobMap = {};
+    apps.forEach(a => { const t = a.job?.title || "Unknown"; jobMap[t] = (jobMap[t]||0)+1; });
+    const jobLabels = Object.keys(jobMap).slice(0,6);
+    const jobCounts = jobLabels.map(k => jobMap[k]);
+
+    document.getElementById("bar-title").textContent = "Applicants per Job";
+    document.getElementById("bar-sub").textContent = "Which jobs are attracting most candidates";
+    drawBar(jobLabels.length ? jobLabels : ["No data"], jobCounts.length ? jobCounts : [0], "Applicants", "#7C3AED");
+    drawDonut([pending, selected, rejected], ["Pending","Selected","Rejected"], ["#F59E0B","#10B981","#EF4444"]);
+    const { days, dailyCounts, cumulativeCounts } = calculateChartData(apps);
+    drawLine(days, cumulativeCounts, "Cumulative Applicants", "#10B981");
+  }
+
+  function drawDonut(data, labels, colors) {
+    const ctx = document.getElementById("donutChart").getContext("2d");
+    new Chart(ctx, {
+      type: "doughnut",
+      data: { labels, datasets: [{ data, backgroundColor: colors.map(c=>c+"33"), borderColor: colors, borderWidth: 2, hoverBackgroundColor: colors.map(c=>c+"66") }] },
+      options: { responsive:false, cutout:"70%", plugins:{ legend:{display:false}, tooltip:{callbacks:{label:ctx=>`${ctx.label}: ${ctx.parsed}`}} } }
+    });
+    document.getElementById("donut-legend").innerHTML = labels.map((l,i) =>
+      `<div class="flex items-center gap-1.5"><div class="w-3 h-3 rounded-sm" style="background:${colors[i]}"></div><span class="text-xs text-gray-400">${l}: <b class="text-white">${data[i]}</b></span></div>`
+    ).join('');
+  }
+
+  function drawBar(labels, data, label, color) {
+    const ctx = document.getElementById("barChart").getContext("2d");
+    new Chart(ctx, {
+      type: "bar",
+      data: { labels, datasets: [{ label, data, backgroundColor: color+"33", borderColor: color, borderWidth: 2, borderRadius: 8 }] },
+      options: { responsive:true, plugins:{legend:{display:false}}, scales:{ x:{grid:{color:"rgba(255,255,255,0.04)"}}, y:{grid:{color:"rgba(255,255,255,0.04)"},ticks:{stepSize:1}} } }
+    });
+  }
+
+  function drawLine(labels, data, label, color) {
+    const ctx = document.getElementById("lineChart").getContext("2d");
+    new Chart(ctx, {
+      type: "line",
+      data: { labels, datasets: [{ label, data, borderColor: color, backgroundColor: color+"22", fill:true, tension:0.4, pointBackgroundColor: color, pointRadius:4 }] },
+      options: { responsive:true, plugins:{legend:{display:false}}, scales:{ x:{grid:{color:"rgba(255,255,255,0.04)"}}, y:{grid:{color:"rgba(255,255,255,0.04)"},ticks:{stepSize:1}} } }
+    });
+  }
+
+  loadInsights();
+</script>
+</body>
+</html>

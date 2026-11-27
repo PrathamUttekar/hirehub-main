@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Dashboard — HireHub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']}}}}</script>
+  <style>
+    body{background:#060B18;font-family:'Inter',sans-serif;}
+    .glass{background:rgba(255,255,255,0.04);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.08);}
+    .btn-primary{background:linear-gradient(135deg,#2563EB,#7C3AED);transition:all 0.3s;}
+    .btn-danger{background:rgba(239,68,68,0.15);color:#FCA5A5;border:1px solid rgba(239,68,68,0.3);transition:all 0.2s;}
+    .btn-danger:hover{background:rgba(239,68,68,0.3);}
+    .btn-success{background:rgba(16,185,129,0.15);color:#34D399;border:1px solid rgba(16,185,129,0.3);transition:all 0.2s;}
+    .btn-success:hover{background:rgba(16,185,129,0.3);}
+    .sidebar-link{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:500;color:#9CA3AF;transition:all 0.2s;cursor:pointer;border:1px solid transparent;}
+    .sidebar-link:hover,.sidebar-link.active{background:rgba(37,99,235,0.12);color:#60A5FA;border-color:rgba(37,99,235,0.2);}
+    .sidebar-link.active{color:white;}
+    .tab-content{display:none;}.tab-content.active{display:block;}
+    .status-badge{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;}
+    .badge-active{background:rgba(16,185,129,0.15);color:#34D399;}
+    .badge-blocked{background:rgba(239,68,68,0.15);color:#FCA5A5;}
+    .badge-user{background:rgba(59,130,246,0.15);color:#60A5FA;}
+    .badge-recruiter{background:rgba(168,85,247,0.15);color:#C084FC;}
+    .badge-admin{background:rgba(245,158,11,0.15);color:#FCD34D;}
+    ::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:#0A0F1E;}::-webkit-scrollbar-thumb{background:#2563EB;border-radius:3px;}
+  </style>
+</head>
+<body class="text-gray-100 min-h-screen flex">
+
+<!-- ═══ SIDEBAR ═══ -->
+<aside class="hidden lg:flex flex-col w-64 flex-shrink-0 glass border-r border-white/5 min-h-screen p-5">
+  <a href="index.html" class="flex items-center gap-2 mb-8 px-2">
+    <div class="w-8 h-8 rounded-lg btn-primary flex items-center justify-center"><i class="fa-solid fa-briefcase text-white text-sm"></i></div>
+    <span class="text-xl font-bold text-white">Hire<span class="text-blue-500">Hub</span></span>
+  </a>
+  <div class="bg-yellow-500/10 border border-yellow-500/20 rounded-xl p-3 mb-6 flex items-center gap-2">
+    <i class="fa-solid fa-shield-halved text-yellow-400 text-sm"></i>
+    <div><p class="text-yellow-300 text-xs font-bold">Admin Panel</p><p class="text-yellow-500 text-xs">Full access</p></div>
+  </div>
+  <nav class="space-y-1 flex-1">
+    <div class="sidebar-link active" onclick="switchTab('overview',this)"><i class="fa-solid fa-gauge w-4"></i> Overview</div>
+    <div class="sidebar-link" onclick="switchTab('users',this)"><i class="fa-solid fa-users w-4"></i> Manage Users</div>
+    <div class="sidebar-link" onclick="switchTab('jobs',this)"><i class="fa-solid fa-briefcase w-4"></i> Manage Jobs</div>
+    <div class="sidebar-link" onclick="switchTab('reports',this)"><i class="fa-solid fa-chart-bar w-4"></i> Reports</div>
+  </nav>
+  <button onclick="logout()" class="sidebar-link mt-4 text-red-400 hover:bg-red-500/10 hover:text-red-300" style="border-color:transparent">
+    <i class="fa-solid fa-right-from-bracket w-4"></i> Logout
+  </button>
+</aside>
+
+<!-- ═══ MAIN ═══ -->
+<main class="flex-1 min-w-0 p-6 lg:p-8">
+
+  <!-- ─── OVERVIEW ─── -->
+  <div id="tab-overview" class="tab-content active">
+    <h1 class="text-2xl font-bold text-white mb-1">Admin Overview</h1>
+    <p class="text-gray-400 text-sm mb-7">Platform health at a glance</p>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div class="glass rounded-2xl p-5 border border-white/5 flex items-center gap-4">
+        <div class="w-10 h-10 bg-blue-500/10 border border-blue-500/20 rounded-xl flex items-center justify-center"><i class="fa-solid fa-users text-blue-400"></i></div>
+        <div><p class="text-2xl font-black text-white" id="ov-users">—</p><p class="text-gray-400 text-xs">Total Users</p></div>
+      </div>
+      <div class="glass rounded-2xl p-5 border border-white/5 flex items-center gap-4">
+        <div class="w-10 h-10 bg-purple-500/10 border border-purple-500/20 rounded-xl flex items-center justify-center"><i class="fa-solid fa-briefcase text-purple-400"></i></div>
+        <div><p class="text-2xl font-black text-white" id="ov-jobs">—</p><p class="text-gray-400 text-xs">Total Jobs</p></div>
+      </div>
+      <div class="glass rounded-2xl p-5 border border-white/5 flex items-center gap-4">
+        <div class="w-10 h-10 bg-green-500/10 border border-green-500/20 rounded-xl flex items-center justify-center"><i class="fa-solid fa-file-alt text-green-400"></i></div>
+        <div><p class="text-2xl font-black text-green-400" id="ov-apps">—</p><p class="text-gray-400 text-xs">Applications</p></div>
+      </div>
+      <div class="glass rounded-2xl p-5 border border-white/5 flex items-center gap-4">
+        <div class="w-10 h-10 bg-yellow-500/10 border border-yellow-500/20 rounded-xl flex items-center justify-center"><i class="fa-solid fa-check text-yellow-400"></i></div>
+        <div><p class="text-2xl font-black text-yellow-400" id="ov-selected">—</p><p class="text-gray-400 text-xs">Selected</p></div>
+      </div>
+    </div>
+    <div class="glass rounded-2xl p-6 border border-white/5">
+      <h3 class="text-white font-semibold mb-4">Platform Statistics</h3>
+      <canvas id="overviewChart" height="120"></canvas>
+    </div>
+  </div>
+
+  <!-- ─── USERS ─── -->
+  <div id="tab-users" class="tab-content">
+    <div class="flex items-center justify-between mb-6">
+      <h1 class="text-2xl font-bold text-white">Manage Users</h1>
+      <div class="flex items-center gap-2">
+        <input id="user-search" type="text" placeholder="Search users..." class="glass border border-white/10 text-white text-sm px-4 py-2 rounded-xl outline-none focus:border-blue-500/50 placeholder-gray-500" oninput="filterUsers()"/>
+      </div>
+    </div>
+    <div class="glass rounded-2xl border border-white/5 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-white/5 text-gray-400 text-xs uppercase tracking-wider">
+              <th class="text-left p-4">User</th>
+              <th class="text-left p-4">Role</th>
+              <th class="text-left p-4">Company</th>
+              <th class="text-left p-4">Status</th>
+              <th class="text-left p-4">Joined</th>
+              <th class="text-left p-4">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users-table"><tr><td colspan="6" class="p-6 text-center text-gray-500"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Loading users...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── JOBS ─── -->
+  <div id="tab-jobs" class="tab-content">
+    <h1 class="text-2xl font-bold text-white mb-6">Manage Jobs</h1>
+    <div class="glass rounded-2xl border border-white/5 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-white/5 text-gray-400 text-xs uppercase tracking-wider">
+              <th class="text-left p-4">Job Title</th>
+              <th class="text-left p-4">Company</th>
+              <th class="text-left p-4">Location</th>
+              <th class="text-left p-4">Salary</th>
+              <th class="text-left p-4">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="jobs-table"><tr><td colspan="5" class="p-6 text-center text-gray-500"><i class="fa-solid fa-spinner fa-spin mr-2"></i>Loading jobs...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── REPORTS ─── -->
+  <div id="tab-reports" class="tab-content">
+    <h1 class="text-2xl font-bold text-white mb-6">Platform Reports</h1>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="glass rounded-2xl p-6 border border-white/5">
+        <h3 class="text-white font-semibold mb-4">Application Status Distribution</h3>
+        <canvas id="reportDonut" height="200"></canvas>
+      </div>
+      <div class="glass rounded-2xl p-6 border border-white/5">
+        <h3 class="text-white font-semibold mb-4">Platform Summary</h3>
+        <div class="space-y-4" id="report-summary">
+          <div class="flex justify-between items-center py-3 border-b border-white/5"><span class="text-gray-400">Total Users</span><span class="text-white font-bold" id="rpt-users">—</span></div>
+          <div class="flex justify-between items-center py-3 border-b border-white/5"><span class="text-gray-400">Total Jobs</span><span class="text-white font-bold" id="rpt-jobs">—</span></div>
+          <div class="flex justify-between items-center py-3 border-b border-white/5"><span class="text-gray-400">Total Applications</span><span class="text-white font-bold" id="rpt-apps">—</span></div>
+          <div class="flex justify-between items-center py-3 border-b border-white/5"><span class="text-gray-400">Selected</span><span class="text-green-400 font-bold" id="rpt-selected">—</span></div>
+          <div class="flex justify-between items-center py-3"><span class="text-gray-400">Rejected</span><span class="text-red-400 font-bold" id="rpt-rejected">—</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  const BASE_URL = "http://localhost:8080/api";
+  const token = localStorage.getItem("token");
+  const role = localStorage.getItem("role");
+  let allUsers = [];
+
+  if (!token || role !== "ADMIN") { alert("Admin access only."); window.location.href = "login.html"; }
+
+  function logout() { localStorage.clear(); window.location.href = "login.html"; }
+
+  function switchTab(tab, el) {
+    document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".sidebar-link").forEach(l => l.classList.remove("active"));
+    document.getElementById("tab-" + tab).classList.add("active");
+    if (el) el.classList.add("active");
+    if (tab === "users") loadUsers();
+    if (tab === "jobs") loadJobs();
+    if (tab === "reports") loadReports();
+  }
+
+  async function loadOverview() {
+    try {
+      const res = await fetch(`${BASE_URL}/reports/admin`, { headers: { Authorization: "Bearer " + token } });
+      if (!res.ok) throw new Error();
+      const d = await res.json();
+      document.getElementById("ov-users").textContent = d.totalUsers ?? "—";
+      document.getElementById("ov-jobs").textContent = d.totalJobs ?? "—";
+      document.getElementById("ov-apps").textContent = d.totalApplications ?? "—";
+      document.getElementById("ov-selected").textContent = d.selected ?? "—";
+
+      Chart.defaults.color = "rgba(255,255,255,0.5)";
+      Chart.defaults.borderColor = "rgba(255,255,255,0.05)";
+      new Chart(document.getElementById("overviewChart"), {
+        type: "bar",
+        data: { labels:["Users","Jobs","Applications","Selected","Rejected"],
+          datasets:[{data:[d.totalUsers||0,d.totalJobs||0,d.totalApplications||0,d.selected||0,d.rejected||0],
+          backgroundColor:["#3B82F633","#7C3AED33","#10B98133","#34D39933","#EF444433"],
+          borderColor:["#3B82F6","#7C3AED","#10B981","#34D399","#EF4444"],borderWidth:2,borderRadius:8}]},
+        options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{color:"rgba(255,255,255,0.04)"}},y:{grid:{color:"rgba(255,255,255,0.04)"}}}}
+      });
+    } catch { console.warn("Reports API not yet available."); }
+  }
+
+  async function loadUsers() {
+    try {
+      const res = await fetch(`${BASE_URL}/users`, { headers: { Authorization: "Bearer " + token } });
+      if (!res.ok) throw new Error();
+      allUsers = await res.json();
+      renderUsers(allUsers);
+    } catch {
+      document.getElementById("users-table").innerHTML = `<tr><td colspan="6" class="p-6 text-center text-gray-400 text-sm">
+        <i class="fa-solid fa-circle-info mr-2 text-blue-400"></i>User management API endpoint needed. Add <code class="text-blue-300">GET /api/users</code> with ADMIN auth.
+      </td></tr>`;
+    }
+  }
+
+  function renderUsers(users) {
+    const roleMap = { USER:"badge-user", RECRUITER:"badge-recruiter", ADMIN:"badge-admin" };
+    document.getElementById("users-table").innerHTML = users.map(u => {
+      const roleName = u.roles?.[0]?.roleName || "USER";
+      const isActive = u.active !== false;
+      return `
+      <tr class="border-b border-white/5 hover:bg-white/2 transition-colors">
+        <td class="p-4">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center text-xs font-bold">${u.name?.charAt(0)||'U'}</div>
+            <div><p class="text-white text-sm font-medium">${u.name||''}</p><p class="text-gray-500 text-xs">${u.email||''}</p></div>
+          </div>
+        </td>
+        <td class="p-4"><span class="status-badge ${roleMap[roleName]||'badge-user'}">${roleName}</span></td>
+        <td class="p-4 text-gray-400 text-xs">${u.company?.name || '—'}</td>
+        <td class="p-4"><span class="status-badge ${isActive?'badge-active':'badge-blocked'}">${isActive?'Active':'Blocked'}</span></td>
+        <td class="p-4 text-gray-500 text-xs">${u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-IN') : '—'}</td>
+        <td class="p-4">
+          ${roleName !== "ADMIN" ? `
+          <button onclick="toggleBlock(${u.id},${isActive},this)" class="${isActive?'btn-danger':'btn-success'} text-xs font-semibold px-3 py-1.5 rounded-lg">
+            ${isActive ? 'Block' : 'Unblock'}
+          </button>` : '<span class="text-gray-600 text-xs">Protected</span>'}
+        </td>
+      </tr>`;
+    }).join('');
+  }
+
+  function filterUsers() {
+    const q = document.getElementById("user-search").value.toLowerCase();
+    renderUsers(allUsers.filter(u => u.name?.toLowerCase().includes(q) || u.email?.toLowerCase().includes(q)));
+  }
+
+  async function toggleBlock(userId, isActive, btn) {
+    btn.disabled = true; btn.textContent = "...";
+    try {
+      const action = isActive ? "block" : "unblock";
+      const res = await fetch(`${BASE_URL}/users/${userId}/${action}`, { method: "PUT", headers: { Authorization: "Bearer " + token } });
+      if (res.ok) loadUsers();
+      else { btn.disabled = false; btn.textContent = isActive ? "Block" : "Unblock"; }
+    } catch { btn.disabled = false; btn.textContent = isActive ? "Block" : "Unblock"; }
+  }
+
+  async function loadJobs() {
+    try {
+      const res = await fetch(`${BASE_URL}/jobs`, { headers: { Authorization: "Bearer " + token } });
+      if (!res.ok) throw new Error();
+      const jobs = await res.json();
+      document.getElementById("jobs-table").innerHTML = jobs.map(j => `
+        <tr class="border-b border-white/5 hover:bg-white/2 transition-colors">
+          <td class="p-4"><p class="text-white text-sm font-medium">${j.title}</p></td>
+          <td class="p-4 text-gray-400 text-sm">${j.company?.name||'—'}</td>
+          <td class="p-4 text-gray-400 text-sm">${j.location||'—'}</td>
+          <td class="p-4 text-green-400 text-sm">${j.salary ? '₹'+(j.salary/100000).toFixed(1)+'L' : '—'}</td>
+          <td class="p-4"><button onclick="deleteJob(${j.id},this)" class="btn-danger text-xs font-semibold px-3 py-1.5 rounded-lg">Delete</button></td>
+        </tr>`).join('');
+    } catch {
+      document.getElementById("jobs-table").innerHTML = '<tr><td colspan="5" class="p-6 text-center text-gray-500">Could not load jobs.</td></tr>';
+    }
+  }
+
+  async function deleteJob(jobId, btn) {
+    if (!confirm("Delete this job? This cannot be undone.")) return;
+    btn.disabled = true; btn.textContent = "...";
+    try {
+      await fetch(`${BASE_URL}/jobs/${jobId}`, { method: "DELETE", headers: { Authorization: "Bearer " + token } });
+      loadJobs();
+    } catch { btn.disabled = false; btn.textContent = "Delete"; }
+  }
+
+  async function loadReports() {
+    try {
+      const res = await fetch(`${BASE_URL}/reports/admin`, { headers: { Authorization: "Bearer " + token } });
+      if (!res.ok) throw new Error();
+      const d = await res.json();
+      document.getElementById("rpt-users").textContent = d.totalUsers ?? "—";
+      document.getElementById("rpt-jobs").textContent = d.totalJobs ?? "—";
+      document.getElementById("rpt-apps").textContent = d.totalApplications ?? "—";
+      document.getElementById("rpt-selected").textContent = d.selected ?? "—";
+      document.getElementById("rpt-rejected").textContent = d.rejected ?? "—";
+
+      Chart.defaults.color = "rgba(255,255,255,0.5)";
+      new Chart(document.getElementById("reportDonut"), {
+        type: "doughnut",
+        data: { labels:["Applied","Selected","Rejected"], datasets:[{ data:[d.totalApplications-(d.selected||0)-(d.rejected||0),d.selected||0,d.rejected||0], backgroundColor:["#3B82F622","#10B98122","#EF444422"], borderColor:["#3B82F6","#10B981","#EF4444"], borderWidth:2 }] },
+        options:{ cutout:"65%", plugins:{ legend:{ position:"bottom", labels:{ color:"rgba(255,255,255,0.5)", padding:16 } } } }
+      });
+    } catch { console.warn("Reports endpoint not yet available."); }
+  }
+
+  loadOverview();
+</script>
+</body>
+</html>

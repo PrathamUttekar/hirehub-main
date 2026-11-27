@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Complete Your Profile — HireHub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']}}}}</script>
+  <style>
+    body{background:#060B18;font-family:'Inter',sans-serif;}
+    .glass{background:rgba(255,255,255,0.04);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.08);}
+    .glass-blue{background:rgba(37,99,235,0.12);border:1px solid rgba(37,99,235,0.25);}
+    .gradient-text{background:linear-gradient(135deg,#60A5FA,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    .btn-primary{background:linear-gradient(135deg,#2563EB,#7C3AED);transition:all 0.3s;}
+    .btn-primary:hover:not(:disabled){opacity:0.9;transform:translateY(-1px);box-shadow:0 8px 24px rgba(37,99,235,0.4);}
+    .btn-primary:disabled{opacity:0.6;cursor:not-allowed;}
+    .input-field{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px 16px 12px 40px;color:white;width:100%;font-size:14px;outline:none;transition:border-color 0.2s;}
+    .input-field:focus{border-color:rgba(37,99,235,0.6);box-shadow:0 0 0 3px rgba(37,99,235,0.1);}
+    .input-field::placeholder{color:#4B5563;}
+    .input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#4B5563;font-size:13px;pointer-events:none;}
+    .input-wrapper{position:relative;}
+    .skill-tag{background:rgba(37,99,235,0.15);border:1px solid rgba(37,99,235,0.3);color:#60A5FA;padding:4px 12px;border-radius:999px;font-size:12px;display:inline-flex;align-items:center;gap:6px;}
+    .step-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;transition:all 0.3s;}
+    .step-dot.done{background:linear-gradient(135deg,#059669,#10B981);color:white;}
+    .step-dot.active{background:linear-gradient(135deg,#2563EB,#7C3AED);color:white;}
+    .step-dot.pending{background:rgba(255,255,255,0.05);color:#4B5563;border:1px solid rgba(255,255,255,0.1);}
+    .toast{position:fixed;bottom:24px;right:24px;z-index:999;padding:12px 20px;border-radius:14px;font-size:14px;font-weight:500;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,0.4);transition:all 0.3s;}
+    .toast.success{background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#34D399;}
+    .toast.error{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#FCA5A5;}
+    ::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:#0A0F1E;}::-webkit-scrollbar-thumb{background:#2563EB;border-radius:3px;}
+  </style>
+</head>
+<body class="text-gray-100 min-h-screen">
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" style="display:none;"></div>
+
+  <!-- NAVBAR -->
+  <nav class="px-6 py-5 flex items-center justify-between border-b border-white/5">
+    <a href="index.html" class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg btn-primary flex items-center justify-center"><i class="fa-solid fa-briefcase text-white text-sm"></i></div>
+      <span class="text-xl font-bold text-white">Hire<span class="text-blue-500">Hub</span></span>
+    </a>
+    <span class="text-gray-400 text-sm" id="nav-step">Complete your profile</span>
+  </nav>
+
+  <div class="max-w-3xl mx-auto px-6 py-10">
+
+    <!-- Progress Steps -->
+    <div class="flex items-center justify-center gap-4 mb-10">
+      <div class="flex items-center gap-2">
+        <div class="step-dot done"><i class="fa-solid fa-check text-xs"></i></div>
+        <span class="text-xs text-gray-400">Account Created</span>
+      </div>
+      <div class="flex-1 max-w-16 h-px bg-blue-500/40"></div>
+      <div class="flex items-center gap-2">
+        <div class="step-dot active">2</div>
+        <span class="text-xs text-white font-medium">Your Profile</span>
+      </div>
+      <div class="flex-1 max-w-16 h-px bg-white/10"></div>
+      <div class="flex items-center gap-2">
+        <div class="step-dot pending">3</div>
+        <span class="text-xs text-gray-500">Dashboard</span>
+      </div>
+    </div>
+
+    <div class="text-center mb-10">
+      <h1 class="text-3xl font-black text-white mb-2">Complete Your Profile</h1>
+      <p class="text-gray-400 text-sm" id="role-subtitle">Tell us about yourself so companies can find you.</p>
+    </div>
+
+    <!-- ══ LOADING SKELETON ══ -->
+    <div id="loading-state" class="glass rounded-2xl p-10 border border-white/5 text-center">
+      <i class="fa-solid fa-spinner fa-spin text-blue-400 text-2xl mb-3"></i>
+      <p class="text-gray-400 text-sm">Loading your profile...</p>
+    </div>
+
+    <!-- ══ CANDIDATE FORM ══ -->
+    <div id="candidate-form" class="hidden glass rounded-2xl p-8 border border-white/5">
+      <div class="flex items-center gap-3 mb-7">
+        <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center">
+          <i class="fa-solid fa-user-tie text-white text-sm"></i>
+        </div>
+        <div><h2 class="text-white font-bold">Job Seeker Profile</h2><p class="text-gray-400 text-xs">Recruiters will see this when you apply</p></div>
+      </div>
+
+      <div class="space-y-5">
+        <!-- Headline -->
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-2">Professional Headline</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-pen input-icon"></i>
+            <input id="c-headline" type="text" class="input-field" placeholder="e.g. Full Stack Developer with 3 years experience"/>
+          </div>
+        </div>
+
+        <!-- Skills -->
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-2">Skills <span class="text-gray-500">(press Enter to add)</span></label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-code input-icon"></i>
+            <input id="skill-input" type="text" class="input-field" placeholder="e.g. React, Java, Python..." onkeydown="addSkill(event)"/>
+          </div>
+          <div id="skills-container" class="flex flex-wrap gap-2 mt-3"></div>
+        </div>
+
+        <!-- Education -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-2">Degree</label>
+            <div class="input-wrapper"><i class="fa-solid fa-graduation-cap input-icon"></i>
+              <input id="c-degree" type="text" class="input-field" placeholder="B.Tech / B.Sc / MBA..."/>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-2">College / University</label>
+            <div class="input-wrapper"><i class="fa-solid fa-school input-icon"></i>
+              <input id="c-college" type="text" class="input-field" placeholder="IIT Bombay, VTU..."/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Experience + Salary -->
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-2">Experience</label>
+            <div class="input-wrapper"><i class="fa-solid fa-briefcase input-icon"></i>
+              <select id="c-exp" class="input-field bg-transparent" style="padding-left:40px;">
+                <option value="" class="bg-gray-900">Select years</option>
+                <option value="fresher" class="bg-gray-900">Fresher (0 years)</option>
+                <option value="1" class="bg-gray-900">1 year</option>
+                <option value="2" class="bg-gray-900">2 years</option>
+                <option value="3" class="bg-gray-900">3 years</option>
+                <option value="5+" class="bg-gray-900">5+ years</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-2">Expected Salary (LPA)</label>
+            <div class="input-wrapper"><i class="fa-solid fa-indian-rupee-sign input-icon"></i>
+              <input id="c-salary" type="number" class="input-field" placeholder="e.g. 8"/>
+            </div>
+          </div>
+        </div>
+
+        <!-- Resume Upload -->
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-2">
+            Resume <span class="text-gray-500">(PDF, DOC, DOCX — max 5 MB)</span>
+          </label>
+          <label for="resume-file" class="flex items-center gap-4 glass rounded-xl p-4 border border-dashed border-white/10 cursor-pointer hover:border-blue-500/40 transition-colors" id="resume-drop-zone">
+            <div class="w-10 h-10 glass-blue rounded-xl flex items-center justify-center flex-shrink-0">
+              <i class="fa-solid fa-cloud-arrow-up text-blue-400" id="resume-icon"></i>
+            </div>
+            <div>
+              <p class="text-white text-sm font-medium" id="resume-label">Click to upload your resume</p>
+              <p class="text-gray-500 text-xs" id="resume-hint">PDF format recommended</p>
+            </div>
+            <input type="file" id="resume-file" accept=".pdf,.doc,.docx" class="hidden" onchange="handleResumeSelect(this)"/>
+          </label>
+          <!-- Upload progress bar -->
+          <div id="upload-progress" class="hidden mt-2">
+            <div class="h-1.5 bg-white/5 rounded-full overflow-hidden">
+              <div id="upload-bar" class="h-full bg-gradient-to-r from-blue-500 to-purple-500 rounded-full transition-all duration-500" style="width:0%"></div>
+            </div>
+            <p class="text-xs text-gray-400 mt-1" id="upload-status">Uploading...</p>
+          </div>
+        </div>
+
+        <button id="save-btn-candidate" onclick="saveProfile('candidate')"
+          class="btn-primary w-full text-white font-semibold py-4 rounded-xl text-sm flex items-center justify-center gap-2">
+          <span id="save-text-candidate">Save &amp; Go to Dashboard</span>
+          <i id="save-icon-candidate" class="fa-solid fa-arrow-right text-xs"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ RECRUITER FORM ══ -->
+    <div id="recruiter-form" class="hidden glass rounded-2xl p-8 border border-white/5">
+      <div class="flex items-center gap-3 mb-7">
+        <div class="w-10 h-10 bg-gradient-to-br from-purple-600 to-pink-600 rounded-xl flex items-center justify-center">
+          <i class="fa-solid fa-building text-white text-sm"></i>
+        </div>
+        <div><h2 class="text-white font-bold">Recruiter Profile</h2><p class="text-gray-400 text-xs">Tell candidates about your company</p></div>
+      </div>
+
+      <div class="space-y-5">
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-2">Company Name *</label>
+          <div class="input-wrapper"><i class="fa-solid fa-building input-icon"></i>
+            <input id="r-company" type="text" class="input-field" placeholder="e.g. Infosys, TCS, StartupXYZ"/>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-2">Your Designation</label>
+            <div class="input-wrapper"><i class="fa-solid fa-id-badge input-icon"></i>
+              <input id="r-designation" type="text" class="input-field" placeholder="HR Manager, Talent Acquisition..."/>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-2">Industry</label>
+            <div class="input-wrapper"><i class="fa-solid fa-industry input-icon"></i>
+              <select id="r-industry" class="input-field bg-transparent" style="padding-left:40px;">
+                <option value="" class="bg-gray-900">Select industry</option>
+                <option class="bg-gray-900">Technology</option>
+                <option class="bg-gray-900">Finance</option>
+                <option class="bg-gray-900">Healthcare</option>
+                <option class="bg-gray-900">Education</option>
+                <option class="bg-gray-900">E-Commerce</option>
+                <option class="bg-gray-900">Manufacturing</option>
+                <option class="bg-gray-900">Other</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-2">Company Size</label>
+            <div class="input-wrapper"><i class="fa-solid fa-users input-icon"></i>
+              <select id="r-size" class="input-field bg-transparent" style="padding-left:40px;">
+                <option value="" class="bg-gray-900">Select size</option>
+                <option class="bg-gray-900">1–10</option>
+                <option class="bg-gray-900">11–50</option>
+                <option class="bg-gray-900">51–200</option>
+                <option class="bg-gray-900">201–1000</option>
+                <option class="bg-gray-900">1000+</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-2">Company Website</label>
+            <div class="input-wrapper"><i class="fa-solid fa-globe input-icon"></i>
+              <input id="r-website" type="url" class="input-field" placeholder="https://yourcompany.com"/>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-2">Company Description</label>
+          <textarea id="r-desc" rows="3" class="input-field" style="padding-top:12px;padding-left:16px;resize:none;"
+            placeholder="Brief description of what your company does..."></textarea>
+        </div>
+
+        <button id="save-btn-recruiter" onclick="saveProfile('recruiter')"
+          class="btn-primary w-full text-white font-semibold py-4 rounded-xl text-sm flex items-center justify-center gap-2">
+          <span id="save-text-recruiter">Save &amp; Go to Dashboard</span>
+          <i id="save-icon-recruiter" class="fa-solid fa-arrow-right text-xs"></i>
+        </button>
+      </div>
+    </div>
+
+    <p class="text-center text-gray-500 text-xs mt-5">You can always update your profile details later from the dashboard.</p>
+  </div>
+
+  <script>
+    const BASE_URL  = "http://localhost:8080/api";
+    const token     = localStorage.getItem("token");
+    const userId    = localStorage.getItem("userId");
+    const role      = localStorage.getItem("role") || "USER";
+    const skills    = [];   // current skill list
+    let   resumeFile = null; // file selected by user
+
+    // ── Auth guard ──────────────────────────────────────────────────────
+    if (!token || !userId) { window.location.href = "login.html"; }
+
+    // ── Show correct form based on role ────────────────────────────────
+    document.getElementById("loading-state").classList.remove("hidden");
+    if (role === "RECRUITER") {
+      document.getElementById("role-subtitle").textContent = "Tell us about your company so candidates can learn more.";
+    }
+
+    // ── Load existing profile from backend ─────────────────────────────
+    (async () => {
+      try {
+        const res = await fetch(`${BASE_URL}/profile/${userId}`, {
+          headers: { Authorization: "Bearer " + token }
+        });
+
+        if (res.ok) {
+          const p = await res.json();
+
+          if (role === "RECRUITER") {
+            setVal("r-company",     p.companyName    || "");  // ✅ correct field
+            setVal("r-designation", p.designation    || "");
+            setVal("r-industry",    p.industry       || "");
+            setVal("r-size",        p.companySize    || "");
+            setVal("r-website",     p.companyWebsite || "");
+            setVal("r-desc",        p.headline       || "");  // headline stores company description for recruiters
+          } else {
+            setVal("c-headline", p.headline || "");
+            setVal("c-degree",   p.degree   || "");
+            setVal("c-college",  p.college  || "");
+            setVal("c-exp",      p.experience || "");
+            setVal("c-salary",   p.expectedSalary || "");
+
+            // Restore saved skills
+            if (p.skills) {
+              p.skills.split(",").filter(Boolean).forEach(s => addSkillTag(s.trim()));
+            }
+          }
+
+          // Check if a resume already exists
+          const rRes = await fetch(`${BASE_URL}/resume/user/${userId}`, {
+            headers: { Authorization: "Bearer " + token }
+          });
+          if (rRes.ok) {
+            const rData = await rRes.json();
+            document.getElementById("resume-label").textContent = "✓ " + rData.fileName;
+            document.getElementById("resume-hint").textContent  = "Uploaded on " + new Date(rData.uploadedAt).toLocaleDateString("en-IN");
+            document.getElementById("resume-icon").className    = "fa-solid fa-file-pdf text-green-400";
+          }
+        }
+      } catch (e) {
+        console.warn("Could not load profile:", e);
+      } finally {
+        document.getElementById("loading-state").classList.add("hidden");
+        if (role === "RECRUITER") {
+          document.getElementById("recruiter-form").classList.remove("hidden");
+        } else {
+          document.getElementById("candidate-form").classList.remove("hidden");
+        }
+      }
+    })();
+
+    // ── Helper ──────────────────────────────────────────────────────────
+    function setVal(id, val) {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    }
+
+    // ── Skills ──────────────────────────────────────────────────────────
+    function addSkill(e) {
+      if (e.key !== "Enter") return;
+      e.preventDefault();
+      const input = document.getElementById("skill-input");
+      addSkillTag(input.value.trim());
+      input.value = "";
+    }
+
+    function addSkillTag(val) {
+      if (!val) return;
+      // Block commas — they corrupt the comma-delimited storage format
+      if (val.includes(",")) {
+        showToast("Skill names cannot contain commas. Add one skill at a time.", "error");
+        return;
+      }
+      // Case-insensitive duplicate check
+      if (skills.some(s => s.toLowerCase() === val.toLowerCase())) return;
+      skills.push(val);
+      const container = document.getElementById("skills-container");
+      const tag = document.createElement("span");
+      tag.className = "skill-tag";
+      tag.innerHTML = `${val} <i class="fa-solid fa-xmark text-xs cursor-pointer" onclick="removeSkill('${val}',this)"></i>`;
+      container.appendChild(tag);
+    }
+
+    function removeSkill(name, el) {
+      skills.splice(skills.indexOf(name), 1);
+      el.parentElement.remove();
+    }
+
+    // ── Resume file selection ───────────────────────────────────────────
+    function handleResumeSelect(input) {
+      const file = input.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        showToast("File too large. Max 5 MB allowed.", "error"); return;
+      }
+      resumeFile = file;
+      document.getElementById("resume-label").textContent = "✓ " + file.name;
+      document.getElementById("resume-hint").textContent  = (file.size / 1024).toFixed(0) + " KB — ready to upload";
+      document.getElementById("resume-icon").className    = "fa-solid fa-file-check text-green-400";
+    }
+
+    // ── Upload resume (returns promise) ─────────────────────────────────
+    async function uploadResume() {
+      if (!resumeFile) return true; // no new file selected — skip upload
+
+      document.getElementById("upload-progress").classList.remove("hidden");
+      document.getElementById("upload-bar").style.width = "30%";
+      document.getElementById("upload-status").textContent = "Uploading resume...";
+
+      const form = new FormData();
+      form.append("file",   resumeFile);
+      form.append("userId", userId);
+
+      try {
+        const res = await fetch(`${BASE_URL}/resume/upload`, {
+          method: "POST",
+          headers: { Authorization: "Bearer " + token },
+          body: form
+        });
+        document.getElementById("upload-bar").style.width = "100%";
+
+        if (res.ok) {
+          document.getElementById("upload-status").textContent = "✓ Resume uploaded!";
+          // ✅ Hide progress bar after a short delay on success
+          setTimeout(() => document.getElementById("upload-progress").classList.add("hidden"), 2000);
+          return true;
+        } else {
+          const raw = await res.text().catch(() => "");
+          let detail = "";
+          try {
+            const d = raw ? JSON.parse(raw) : {};
+            detail = d.message || "";
+          } catch {
+            detail = raw ? raw.slice(0, 120) : "";
+          }
+          const msg = detail || ("HTTP " + res.status + (res.statusText ? " " + res.statusText : ""));
+          document.getElementById("upload-status").textContent = "✗ Upload failed: " + msg;
+          showToast(msg, "error");
+          return false;
+        }
+      } catch (err) {
+        document.getElementById("upload-status").textContent = "✗ Server error";
+        showToast("Cannot reach server. Is the backend running?", "error");
+        return false;
+      }
+    }
+
+    // ── Save profile ────────────────────────────────────────────────────
+    async function saveProfile(formType) {
+      const btnText = document.getElementById("save-text-" + formType);
+      const btnIcon = document.getElementById("save-icon-" + formType);
+      const btn     = document.getElementById("save-btn-" + formType);
+
+      btn.disabled = true;
+      btnText.textContent = "Saving...";
+      btnIcon.className   = "fa-solid fa-spinner fa-spin text-xs";
+
+      // 1️⃣ Build profile payload
+      let body = {};
+      if (formType === "recruiter") {
+        const company = document.getElementById("r-company").value.trim();
+        if (!company) {
+          showToast("Please enter your company name.", "error");
+          resetBtn(btn, btnText, btnIcon, "Save & Go to Dashboard"); return;
+        }
+        // ✅ companyName is now a real backend field — no more _companyName + delete hack
+        body = {
+          companyName:    company,
+          headline:       document.getElementById("r-desc").value.trim(),
+          designation:    document.getElementById("r-designation").value.trim(),
+          industry:       document.getElementById("r-industry").value,
+          companySize:    document.getElementById("r-size").value,
+          companyWebsite: document.getElementById("r-website").value.trim()
+        };
+        localStorage.setItem("companyName", company); // keep for dashboard display
+      } else {
+        // ✅ Validate experience selection before submitting
+        const exp = document.getElementById("c-exp").value;
+        if (!exp) {
+          showToast("Please select your experience level.", "error");
+          resetBtn(btn, btnText, btnIcon, "Save & Go to Dashboard"); return;
+        }
+        body = {
+          headline:       document.getElementById("c-headline").value.trim(),
+          skills:         skills.join(","),
+          degree:         document.getElementById("c-degree").value.trim(),
+          college:        document.getElementById("c-college").value.trim(),
+          experience:     exp,
+          expectedSalary: document.getElementById("c-salary").value.trim()
+        };
+      }
+
+      // 2️⃣ Save profile fields to backend
+      try {
+        const res = await fetch(`${BASE_URL}/profile/${userId}`, {
+          method:  "PUT",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+          body:    JSON.stringify(body)
+        });
+        if (!res.ok) {
+          // Read raw text first so we always get something useful
+          const rawText = await res.text();
+          let msg = `HTTP ${res.status}`;
+          try {
+            const d = JSON.parse(rawText);
+            if (d.message) msg += " — " + d.message;
+            else if (d.error) msg += " — " + d.error;
+            else msg += " — " + rawText.substring(0, 80);
+          } catch { msg += " — " + rawText.substring(0, 80); }
+
+          // Missing/invalid JWT or stale role — get a fresh token
+          if (res.status === 401 || res.status === 403) {
+            localStorage.clear();
+            window.location.href = "login.html?expired=1";
+            return;
+          }
+          showToast(msg, "error");
+          resetBtn(btn, btnText, btnIcon, "Save & Go to Dashboard"); return;
+        }
+      } catch (err) {
+        showToast("Cannot reach server: " + err.message, "error");
+        resetBtn(btn, btnText, btnIcon, "Save & Go to Dashboard"); return;
+      }
+
+      // 3️⃣ Upload resume (candidate only)
+      if (formType === "candidate") {
+        const uploaded = await uploadResume();
+        if (!uploaded) {
+          resetBtn(btn, btnText, btnIcon, "Save & Go to Dashboard"); return;
+        }
+      }
+
+      // 4️⃣ Mark profile as set up and redirect
+      localStorage.setItem("profileSetup", "1");
+      btnText.textContent = "Profile Saved! 🎉";
+      btnIcon.className   = "fa-solid fa-check text-xs";
+      btn.style.background = "linear-gradient(135deg,#059669,#10B981)";
+
+      setTimeout(() => {
+        window.location.href = role === "RECRUITER"
+          ? "recruiter-dashboard.html"
+          : "dashboard.html";
+      }, 800);
+    }
+
+    function resetBtn(btn, btnText, btnIcon, label) {
+      btn.disabled = false;
+      btnText.textContent = label;
+      btnIcon.className   = "fa-solid fa-arrow-right text-xs";
+    }
+
+    // ── Toast notification ──────────────────────────────────────────────
+    function showToast(msg, type = "success") {
+      const t = document.getElementById("toast");
+      t.className = "toast " + type;
+      t.innerHTML = `<i class="fa-solid ${type === "success" ? "fa-circle-check" : "fa-circle-exclamation"}"></i> ${msg}`;
+      t.style.display = "flex";
+      setTimeout(() => t.style.display = "none", 4000);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HireHub — Find Your Dream Job</title>
+  <meta name="description" content="HireHub connects top talent with great companies. Search thousands of jobs, apply instantly, and build your future." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: {
+              900: '#060B18',
+              800: '#0A0F1E',
+              700: '#0D1526',
+              600: '#111827',
+              500: '#1F2937',
+            },
+            brand: {
+              400: '#60A5FA',
+              500: '#3B82F6',
+              600: '#2563EB',
+              700: '#1D4ED8',
+            }
+          },
+          animation: {
+            'fade-up': 'fadeUp 0.6s ease forwards',
+            'float': 'float 6s ease-in-out infinite',
+          },
+          keyframes: {
+            fadeUp: { '0%': { opacity: 0, transform: 'translateY(30px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+            float: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-12px)' } }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { background-color: #060B18; font-family: 'Inter', sans-serif; }
+    .glass { background: rgba(255,255,255,0.04); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); }
+    .glass-blue { background: rgba(37,99,235,0.12); backdrop-filter: blur(12px); border: 1px solid rgba(37,99,235,0.25); }
+    .gradient-text { background: linear-gradient(135deg, #60A5FA 0%, #a78bfa 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .glow { box-shadow: 0 0 40px rgba(37,99,235,0.25); }
+    .job-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.4); border-color: rgba(37,99,235,0.4); }
+    .job-card { transition: all 0.3s ease; }
+    .nav-link { transition: color 0.2s; }
+    .nav-link:hover { color: #60A5FA; }
+    .hero-glow { background: radial-gradient(ellipse at 50% 0%, rgba(37,99,235,0.18) 0%, transparent 70%); }
+    .stat-card:hover { border-color: rgba(37,99,235,0.5); }
+    .stat-card { transition: border-color 0.3s; }
+    .search-wrapper { box-shadow: 0 8px 32px rgba(37,99,235,0.2); }
+    .btn-primary { background: linear-gradient(135deg, #2563EB, #7C3AED); transition: all 0.3s; }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(37,99,235,0.4); }
+    .section-fade { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .section-fade.visible { opacity: 1; transform: translateY(0); }
+    ::-webkit-scrollbar { width: 6px; } 
+    ::-webkit-scrollbar-track { background: #0A0F1E; } 
+    ::-webkit-scrollbar-thumb { background: #2563EB; border-radius: 3px; }
+  </style>
+</head>
+
+<body class="text-gray-100 min-h-screen">
+
+  <!-- ═══════════ NAVBAR ═══════════ -->
+  <nav class="fixed top-0 left-0 right-0 z-50 glass border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+
+      <!-- Logo -->
+      <a href="index.html" class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg btn-primary flex items-center justify-center">
+          <i class="fa-solid fa-briefcase text-white text-sm"></i>
+        </div>
+        <span class="text-xl font-bold text-white">Hire<span class="text-brand-500">Hub</span></span>
+      </a>
+
+      <!-- Nav Links -->
+      <div class="hidden md:flex items-center gap-8">
+        <a href="jobs.html" class="nav-link text-gray-400 text-sm font-medium">Browse Jobs</a>
+        <a href="#how-it-works" class="nav-link text-gray-400 text-sm font-medium">How It Works</a>
+        <a href="#companies" class="nav-link text-gray-400 text-sm font-medium">Companies</a>
+      </div>
+
+      <!-- CTA -->
+      <div class="flex items-center gap-3">
+        <a href="login.html" class="text-gray-300 text-sm font-medium hover:text-white transition-colors px-4 py-2">Login</a>
+        <a href="register.html" class="btn-primary text-white text-sm font-semibold px-5 py-2.5 rounded-xl">Get Started →</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ═══════════ HERO ═══════════ -->
+  <section class="relative pt-32 pb-20 px-6 hero-glow overflow-hidden">
+    <!-- Decorative blobs -->
+    <div class="absolute top-20 left-1/4 w-72 h-72 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute top-40 right-1/4 w-96 h-96 bg-purple-600/8 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="max-w-5xl mx-auto text-center relative z-10">
+      <!-- Badge -->
+      <div class="inline-flex items-center gap-2 glass-blue text-brand-400 text-xs font-semibold px-4 py-2 rounded-full mb-6 animate-fade-up">
+        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+        1,200+ new jobs posted this week
+      </div>
+
+      <!-- Headline -->
+      <h1 class="text-5xl md:text-7xl font-black text-white leading-tight mb-6 animate-fade-up" style="animation-delay:0.1s">
+        Find Your <span class="gradient-text">Dream Job</span><br/>Before Someone Else Does
+      </h1>
+
+      <p class="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto mb-10 animate-fade-up" style="animation-delay:0.2s">
+        HireHub connects top talent with great companies. Apply to thousands of jobs, get selected fast, and build the career you deserve.
+      </p>
+
+      <!-- Search Bar -->
+      <div class="search-wrapper glass rounded-2xl p-2 flex flex-col md:flex-row gap-2 max-w-3xl mx-auto animate-fade-up" style="animation-delay:0.3s">
+        <div class="flex items-center gap-3 flex-1 px-4 py-2">
+          <i class="fa-solid fa-magnifying-glass text-gray-500"></i>
+          <input id="search-input" type="text" placeholder="Job title, skills, or company..." class="bg-transparent text-white placeholder-gray-500 text-sm flex-1 outline-none" />
+        </div>
+        <div class="flex items-center gap-3 px-4 py-2 border-t md:border-t-0 md:border-l border-white/10">
+          <i class="fa-solid fa-location-dot text-gray-500"></i>
+          <input type="text" placeholder="Location" class="bg-transparent text-white placeholder-gray-500 text-sm w-32 outline-none" />
+        </div>
+        <button onclick="searchJobs()" class="btn-primary text-white font-semibold px-6 py-3 rounded-xl text-sm whitespace-nowrap">
+          Search Jobs
+        </button>
+      </div>
+
+      <!-- Popular searches -->
+      <div class="flex flex-wrap justify-center gap-2 mt-5 animate-fade-up" style="animation-delay:0.4s">
+        <span class="text-gray-500 text-xs">Popular:</span>
+        <button onclick="quickSearch('Software Engineer')" class="text-xs text-brand-400 hover:text-white transition-colors bg-white/5 px-3 py-1 rounded-full">Software Engineer</button>
+        <button onclick="quickSearch('Product Manager')" class="text-xs text-brand-400 hover:text-white transition-colors bg-white/5 px-3 py-1 rounded-full">Product Manager</button>
+        <button onclick="quickSearch('Designer')" class="text-xs text-brand-400 hover:text-white transition-colors bg-white/5 px-3 py-1 rounded-full">Designer</button>
+        <button onclick="quickSearch('Marketing')" class="text-xs text-brand-400 hover:text-white transition-colors bg-white/5 px-3 py-1 rounded-full">Marketing</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ STATS ═══════════ -->
+  <section class="py-10 px-6">
+    <div class="max-w-5xl mx-auto">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="stat-card glass rounded-2xl p-6 text-center border border-white/5">
+          <p class="text-3xl font-black text-white mb-1" id="stat-jobs">—</p>
+          <p class="text-gray-400 text-xs font-medium">Active Jobs</p>
+        </div>
+        <div class="stat-card glass rounded-2xl p-6 text-center border border-white/5">
+          <p class="text-3xl font-black gradient-text mb-1">500+</p>
+          <p class="text-gray-400 text-xs font-medium">Companies</p>
+        </div>
+        <div class="stat-card glass rounded-2xl p-6 text-center border border-white/5">
+          <p class="text-3xl font-black text-white mb-1" id="stat-users">—</p>
+          <p class="text-gray-400 text-xs font-medium">Registered Users</p>
+        </div>
+        <div class="stat-card glass rounded-2xl p-6 text-center border border-white/5">
+          <p class="text-3xl font-black text-green-400 mb-1" id="stat-hired">—</p>
+          <p class="text-gray-400 text-xs font-medium">Got Selected</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ FEATURED JOBS ═══════════ -->
+  <section class="py-16 px-6 section-fade" id="jobs-section">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex items-center justify-between mb-8">
+        <div>
+          <h2 class="text-3xl font-bold text-white mb-1">Latest Opportunities</h2>
+          <p class="text-gray-400 text-sm">Fresh jobs added every day</p>
+        </div>
+        <a href="jobs.html" class="text-brand-400 text-sm font-medium hover:text-white transition-colors flex items-center gap-1">
+          View all jobs <i class="fa-solid fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+
+      <!-- Job Cards Grid -->
+      <div id="job-listings" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Skeleton loaders -->
+        <div class="glass rounded-2xl p-6 border border-white/5 animate-pulse">
+          <div class="flex gap-3 mb-4"><div class="w-10 h-10 bg-white/5 rounded-xl"></div><div class="flex-1"><div class="h-4 bg-white/5 rounded w-3/4 mb-2"></div><div class="h-3 bg-white/5 rounded w-1/2"></div></div></div>
+          <div class="h-3 bg-white/5 rounded w-full mb-2"></div><div class="h-3 bg-white/5 rounded w-2/3 mb-4"></div>
+          <div class="flex gap-2"><div class="h-6 bg-white/5 rounded-full w-20"></div><div class="h-6 bg-white/5 rounded-full w-16"></div></div>
+        </div>
+        <div class="glass rounded-2xl p-6 border border-white/5 animate-pulse">
+          <div class="flex gap-3 mb-4"><div class="w-10 h-10 bg-white/5 rounded-xl"></div><div class="flex-1"><div class="h-4 bg-white/5 rounded w-3/4 mb-2"></div><div class="h-3 bg-white/5 rounded w-1/2"></div></div></div>
+          <div class="h-3 bg-white/5 rounded w-full mb-2"></div><div class="h-3 bg-white/5 rounded w-2/3 mb-4"></div>
+          <div class="flex gap-2"><div class="h-6 bg-white/5 rounded-full w-20"></div><div class="h-6 bg-white/5 rounded-full w-16"></div></div>
+        </div>
+        <div class="glass rounded-2xl p-6 border border-white/5 animate-pulse">
+          <div class="flex gap-3 mb-4"><div class="w-10 h-10 bg-white/5 rounded-xl"></div><div class="flex-1"><div class="h-4 bg-white/5 rounded w-3/4 mb-2"></div><div class="h-3 bg-white/5 rounded w-1/2"></div></div></div>
+          <div class="h-3 bg-white/5 rounded w-full mb-2"></div><div class="h-3 bg-white/5 rounded w-2/3 mb-4"></div>
+          <div class="flex gap-2"><div class="h-6 bg-white/5 rounded-full w-20"></div><div class="h-6 bg-white/5 rounded-full w-16"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ HOW IT WORKS ═══════════ -->
+  <section class="py-20 px-6 section-fade" id="how-it-works">
+    <div class="max-w-5xl mx-auto text-center">
+      <h2 class="text-3xl font-bold text-white mb-2">How HireHub Works</h2>
+      <p class="text-gray-400 text-sm mb-14">Three simple steps to your next opportunity</p>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
+        <!-- Connecting line (desktop only) -->
+        <div class="hidden md:block absolute top-10 left-1/4 right-1/4 h-px bg-gradient-to-r from-transparent via-brand-600/50 to-transparent"></div>
+
+        <div class="glass rounded-2xl p-8 border border-white/5 group hover:border-brand-600/30 transition-all">
+          <div class="w-14 h-14 btn-primary rounded-2xl flex items-center justify-center mx-auto mb-5 glow group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-user-plus text-white text-xl"></i>
+          </div>
+          <div class="text-xs text-brand-400 font-semibold mb-2 tracking-wider uppercase">Step 1</div>
+          <h3 class="text-white font-bold text-lg mb-2">Create Your Profile</h3>
+          <p class="text-gray-400 text-sm leading-relaxed">Register in seconds. Upload your resume, add your skills, and let companies find you.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-8 border border-white/5 group hover:border-brand-600/30 transition-all">
+          <div class="w-14 h-14 btn-primary rounded-2xl flex items-center justify-center mx-auto mb-5 glow group-hover:scale-110 transition-transform">
+            <i class="fa-solid fa-magnifying-glass text-white text-xl"></i>
+          </div>
+          <div class="text-xs text-brand-400 font-semibold mb-2 tracking-wider uppercase">Step 2</div>
+          <h3 class="text-white font-bold text-lg mb-2">Discover & Apply</h3>
+          <p class="text-gray-400 text-sm leading-relaxed">Browse thousands of jobs. Filter by role, location, and salary. Apply with one click.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-8 border border-white/5 group hover:border-brand-600/30 transition-all">
+          <div class="w-14 h-14 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-5 group-hover:scale-110 transition-transform" style="box-shadow: 0 0 30px rgba(16,185,129,0.3)">
+            <i class="fa-solid fa-check text-white text-xl"></i>
+          </div>
+          <div class="text-xs text-green-400 font-semibold mb-2 tracking-wider uppercase">Step 3</div>
+          <h3 class="text-white font-bold text-lg mb-2">Get Hired</h3>
+          <p class="text-gray-400 text-sm leading-relaxed">Receive instant notifications when you're selected. Your next career move starts here.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ FOR RECRUITERS ═══════════ -->
+  <section class="py-20 px-6 section-fade" id="companies">
+    <div class="max-w-6xl mx-auto">
+      <div class="glass rounded-3xl p-10 md:p-14 border border-white/5 overflow-hidden relative">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-brand-600/8 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="grid md:grid-cols-2 gap-10 items-center relative z-10">
+          <div>
+            <div class="inline-flex items-center gap-2 glass-blue text-brand-400 text-xs font-semibold px-4 py-2 rounded-full mb-5">
+              <i class="fa-solid fa-building"></i> For Recruiters
+            </div>
+            <h2 class="text-4xl font-black text-white mb-4">Hire the<br/><span class="gradient-text">Best Talent</span><br/>Faster</h2>
+            <p class="text-gray-400 leading-relaxed mb-7">Post jobs in minutes, reach thousands of qualified candidates, and manage your entire hiring pipeline in one place.</p>
+            <div class="space-y-3 mb-8">
+              <div class="flex items-center gap-3 text-sm text-gray-300"><i class="fa-solid fa-circle-check text-green-400 w-4"></i> Post unlimited job listings</div>
+              <div class="flex items-center gap-3 text-sm text-gray-300"><i class="fa-solid fa-circle-check text-green-400 w-4"></i> Review applicants & manage status</div>
+              <div class="flex items-center gap-3 text-sm text-gray-300"><i class="fa-solid fa-circle-check text-green-400 w-4"></i> Automatic email notifications to candidates</div>
+              <div class="flex items-center gap-3 text-sm text-gray-300"><i class="fa-solid fa-circle-check text-green-400 w-4"></i> Insights dashboard with hiring analytics</div>
+            </div>
+            <a href="register.html" class="btn-primary inline-flex items-center gap-2 text-white font-semibold px-6 py-3 rounded-xl text-sm">
+              Start Hiring Today <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+          <!-- Visual -->
+          <div class="hidden md:grid grid-cols-2 gap-3">
+            <div class="glass rounded-2xl p-4 border border-white/5 col-span-2">
+              <div class="flex items-center justify-between mb-3"><span class="text-xs text-gray-400 font-medium">Applications Today</span><span class="text-xs text-green-400">↑ 24%</span></div>
+              <div class="flex gap-1 items-end h-16">
+                <div class="flex-1 bg-brand-600/30 rounded-t" style="height:40%"></div>
+                <div class="flex-1 bg-brand-600/30 rounded-t" style="height:65%"></div>
+                <div class="flex-1 bg-brand-600/30 rounded-t" style="height:50%"></div>
+                <div class="flex-1 bg-brand-600/30 rounded-t" style="height:80%"></div>
+                <div class="flex-1 bg-brand-500 rounded-t" style="height:100%"></div>
+                <div class="flex-1 bg-brand-600/30 rounded-t" style="height:70%"></div>
+                <div class="flex-1 bg-brand-600/30 rounded-t" style="height:55%"></div>
+              </div>
+            </div>
+            <div class="glass rounded-2xl p-4 border border-white/5 text-center">
+              <p class="text-2xl font-black text-white">48</p>
+              <p class="text-xs text-gray-400">Applicants</p>
+            </div>
+            <div class="glass rounded-2xl p-4 border border-white/5 text-center">
+              <p class="text-2xl font-black text-green-400">12</p>
+              <p class="text-xs text-gray-400">Selected</p>
+            </div>
+            <div class="glass rounded-2xl p-4 border border-white/5 col-span-2 flex items-center gap-3">
+              <div class="w-8 h-8 glass-blue rounded-lg flex items-center justify-center"><i class="fa-solid fa-envelope text-brand-400 text-xs"></i></div>
+              <div><p class="text-xs text-white font-medium">Email sent to selected candidates</p><p class="text-xs text-gray-500">Automatic notification triggered</p></div>
+              <span class="ml-auto text-xs text-green-400 font-medium">✓ Done</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ CTA BANNER ═══════════ -->
+  <section class="py-16 px-6 section-fade">
+    <div class="max-w-3xl mx-auto text-center">
+      <h2 class="text-4xl font-black text-white mb-4">Ready to Take the Next Step?</h2>
+      <p class="text-gray-400 mb-8">Join thousands of professionals who found their dream job on HireHub.</p>
+      <div class="flex flex-col sm:flex-row gap-3 justify-center">
+        <a href="register.html" class="btn-primary text-white font-semibold px-8 py-4 rounded-xl">Create Free Account</a>
+        <a href="jobs.html" class="glass border border-white/10 text-white font-semibold px-8 py-4 rounded-xl hover:border-brand-500/40 transition-colors">Browse Jobs</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ FOOTER ═══════════ -->
+  <footer class="border-t border-white/5 py-10 px-6 mt-10">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg btn-primary flex items-center justify-center">
+          <i class="fa-solid fa-briefcase text-white text-xs"></i>
+        </div>
+        <span class="text-lg font-bold text-white">Hire<span class="text-brand-500">Hub</span></span>
+      </div>
+      <p class="text-gray-500 text-sm">© 2026 HireHub. All rights reserved.</p>
+      <div class="flex gap-5 text-gray-500 text-sm">
+        <a href="#" class="hover:text-white transition-colors">Privacy</a>
+        <a href="#" class="hover:text-white transition-colors">Terms</a>
+        <a href="#" class="hover:text-white transition-colors">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═══════════ SCRIPTS ═══════════ -->
+  <script>
+    const BASE_URL = "http://localhost:8080/api";
+
+    // ─── Load Jobs from API ───────────────────────────────────────────
+    async function loadFeaturedJobs() {
+      try {
+        const res = await fetch(BASE_URL + "/jobs");
+        if (!res.ok) throw new Error("API unavailable");
+        const jobs = await res.json();
+        renderJobs(jobs.slice(0, 6));
+      } catch (e) {
+        // Show placeholder cards if backend is offline
+        renderFallbackJobs();
+      }
+    }
+
+    function renderJobs(jobs) {
+      const container = document.getElementById("job-listings");
+      if (jobs.length === 0) { renderFallbackJobs(); return; }
+      const colors = ["from-blue-600 to-indigo-600","from-purple-600 to-pink-600","from-green-600 to-teal-600","from-orange-500 to-red-500","from-cyan-600 to-blue-600","from-pink-600 to-rose-600"];
+      container.innerHTML = jobs.map((job, i) => `
+        <a href="job-detail.html?id=${job.id}" class="job-card glass rounded-2xl p-6 border border-white/5 block hover:no-underline">
+          <div class="flex items-start gap-3 mb-4">
+            <div class="w-10 h-10 bg-gradient-to-br ${colors[i % 6]} rounded-xl flex items-center justify-center flex-shrink-0">
+              <i class="fa-solid fa-briefcase text-white text-sm"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 class="text-white font-semibold text-sm leading-tight truncate">${job.title}</h3>
+              <p class="text-gray-400 text-xs mt-0.5">${job.company ? job.company.name : 'Company'}</p>
+            </div>
+            <span class="text-xs text-brand-400 glass-blue px-2 py-0.5 rounded-full whitespace-nowrap">New</span>
+          </div>
+          <p class="text-gray-400 text-xs leading-relaxed mb-4 line-clamp-2">${job.description || 'Exciting opportunity at a great company.'}</p>
+          <div class="flex flex-wrap gap-2">
+            ${job.location ? `<span class="text-xs text-gray-400 bg-white/5 px-3 py-1 rounded-full flex items-center gap-1"><i class="fa-solid fa-location-dot text-xs"></i>${job.location}</span>` : ''}
+            ${job.salary ? `<span class="text-xs text-green-400 bg-green-500/10 px-3 py-1 rounded-full">₹${(job.salary/100000).toFixed(1)}L/yr</span>` : ''}
+            ${job.category ? `<span class="text-xs text-purple-400 bg-purple-500/10 px-3 py-1 rounded-full">${job.category.name}</span>` : ''}
+          </div>
+        </a>
+      `).join('');
+    }
+
+    function renderFallbackJobs() {
+      const fallback = [
+        { id:0, title:"Senior Frontend Developer", company:"TechCorp", location:"Bangalore", salary:"18L", cat:"Technology", desc:"Build great products with React and modern tooling." },
+        { id:0, title:"Product Manager", company:"Growfast Inc", location:"Mumbai", salary:"22L", cat:"Product", desc:"Lead product strategy and drive growth at a fast-paced startup." },
+        { id:0, title:"UX Designer", company:"DesignLab", location:"Remote", salary:"12L", cat:"Design", desc:"Create beautiful, intuitive designs for web and mobile." },
+        { id:0, title:"Backend Engineer", company:"CloudSoft", location:"Hyderabad", salary:"16L", cat:"Technology", desc:"Build scalable APIs with Java and Spring Boot." },
+        { id:0, title:"Digital Marketing Lead", company:"BrandX", location:"Delhi", salary:"10L", cat:"Marketing", desc:"Drive campaigns and lead a high-energy marketing team." },
+        { id:0, title:"Data Analyst", company:"DataNova", location:"Pune", salary:"14L", cat:"Analytics", desc:"Turn raw data into insights that shape business decisions." },
+      ];
+      const colors = ["from-blue-600 to-indigo-600","from-purple-600 to-pink-600","from-green-600 to-teal-600","from-orange-500 to-red-500","from-cyan-600 to-blue-600","from-pink-600 to-rose-600"];
+      document.getElementById("job-listings").innerHTML = fallback.map((job, i) => `
+        <a href="register.html" class="job-card glass rounded-2xl p-6 border border-white/5 block hover:no-underline">
+          <div class="flex items-start gap-3 mb-4">
+            <div class="w-10 h-10 bg-gradient-to-br ${colors[i]} rounded-xl flex items-center justify-center flex-shrink-0">
+              <i class="fa-solid fa-briefcase text-white text-sm"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <h3 class="text-white font-semibold text-sm leading-tight">${job.title}</h3>
+              <p class="text-gray-400 text-xs mt-0.5">${job.company}</p>
+            </div>
+            <span class="text-xs text-brand-400 glass-blue px-2 py-0.5 rounded-full">Hot 🔥</span>
+          </div>
+          <p class="text-gray-400 text-xs leading-relaxed mb-4">${job.desc}</p>
+          <div class="flex flex-wrap gap-2">
+            <span class="text-xs text-gray-400 bg-white/5 px-3 py-1 rounded-full flex items-center gap-1"><i class="fa-solid fa-location-dot text-xs"></i>${job.location}</span>
+            <span class="text-xs text-green-400 bg-green-500/10 px-3 py-1 rounded-full">₹${job.salary}/yr</span>
+            <span class="text-xs text-purple-400 bg-purple-500/10 px-3 py-1 rounded-full">${job.cat}</span>
+          </div>
+        </a>
+      `).join('');
+    }
+
+    // ─── Load Stats ───────────────────────────────────────────────────
+    async function loadStats() {
+      try {
+        const res = await fetch(BASE_URL + "/reports/public");
+        if (!res.ok) return;
+        const d = await res.json();
+        document.getElementById("stat-jobs").textContent = d.totalJobs != null ? Number(d.totalJobs).toLocaleString() : "—";
+        document.getElementById("stat-users").textContent = d.totalUsers != null ? Number(d.totalUsers).toLocaleString() : "—";
+        document.getElementById("stat-hired").textContent = d.selected != null ? Number(d.selected).toLocaleString() : "—";
+      } catch {}
+    }
+
+    // ─── Search ───────────────────────────────────────────────────────
+    function searchJobs() {
+      const q = document.getElementById("search-input").value.trim();
+      if (q) window.location.href = `jobs.html?search=${encodeURIComponent(q)}`;
+      else window.location.href = "jobs.html";
+    }
+    function quickSearch(term) {
+      document.getElementById("search-input").value = term;
+      searchJobs();
+    }
+    document.getElementById("search-input").addEventListener("keydown", e => { if (e.key === "Enter") searchJobs(); });
+
+    // ─── Scroll Reveal ────────────────────────────────────────────────
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("visible"); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll(".section-fade").forEach(el => observer.observe(el));
+
+    // ─── Init ─────────────────────────────────────────────────────────
+    loadFeaturedJobs();
+    loadStats();
+
+    // Redirect logged-in user
+    const role = localStorage.getItem("role");
+    if (role === "USER") {
+      document.querySelector("nav .flex.items-center.gap-3").innerHTML = `
+        <a href="dashboard.html" class="text-gray-300 text-sm hover:text-white transition-colors">Dashboard</a>
+        <a href="dashboard.html" class="btn-primary text-white text-sm font-semibold px-5 py-2.5 rounded-xl">My Account →</a>
+      `;
+    } else if (role === "RECRUITER") {
+      document.querySelector("nav .flex.items-center.gap-3").innerHTML = `
+        <a href="recruiter-dashboard.html" class="text-gray-300 text-sm hover:text-white transition-colors">Dashboard</a>
+        <a href="recruiter-dashboard.html" class="btn-primary text-white text-sm font-semibold px-5 py-2.5 rounded-xl">My Account →</a>
+      `;
+    }
+  </script>
+
+</body>
+</html>

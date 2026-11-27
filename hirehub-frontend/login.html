@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — HireHub</title>
+  <meta name="description" content="Login to HireHub and continue your job search or hiring journey." />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: { 900: '#060B18', 800: '#0A0F1E', 700: '#0D1526', 600: '#111827', 500: '#1F2937' },
+            brand: { 400: '#60A5FA', 500: '#3B82F6', 600: '#2563EB', 700: '#1D4ED8' }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { background-color: #060B18; font-family: 'Inter', sans-serif; }
+    .glass { background: rgba(255,255,255,0.04); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); }
+    .glass-blue { background: rgba(37,99,235,0.12); backdrop-filter: blur(12px); border: 1px solid rgba(37,99,235,0.25); }
+    .gradient-text { background: linear-gradient(135deg, #60A5FA 0%, #a78bfa 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .btn-primary { background: linear-gradient(135deg, #2563EB, #7C3AED); transition: all 0.3s; }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(37,99,235,0.4); }
+    .input-field {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 14px 16px;
+      color: white;
+      width: 100%;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-field:focus { border-color: rgba(37,99,235,0.6); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    .input-field::placeholder { color: #4B5563; }
+    .input-wrapper { position: relative; }
+    .input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #4B5563; font-size: 13px; }
+    .input-field.with-icon { padding-left: 40px; }
+    .toggle-pass { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: #4B5563; cursor: pointer; font-size: 13px; transition: color 0.2s; }
+    .toggle-pass:hover { color: #9CA3AF; }
+    .error-msg { display: none; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #FCA5A5; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #0A0F1E; }
+    ::-webkit-scrollbar-thumb { background: #2563EB; border-radius: 3px; }
+  </style>
+</head>
+
+<body class="text-gray-100 min-h-screen flex flex-col">
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="px-6 py-5 flex items-center justify-between">
+    <a href="index.html" class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg btn-primary flex items-center justify-center">
+        <i class="fa-solid fa-briefcase text-white text-sm"></i>
+      </div>
+      <span class="text-xl font-bold text-white">Hire<span class="text-blue-500">Hub</span></span>
+    </a>
+    <a href="register.html" class="text-gray-400 text-sm hover:text-white transition-colors">
+      Don't have an account? <span class="text-blue-400 font-medium">Sign up →</span>
+    </a>
+  </nav>
+
+  <!-- ═══ MAIN ═══ -->
+  <main class="flex-1 flex items-center justify-center px-6 py-10 relative">
+    <!-- Background blobs -->
+    <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-600/8 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-72 h-72 bg-purple-600/8 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="w-full max-w-6xl grid lg:grid-cols-2 gap-16 items-center relative z-10">
+
+      <!-- ─── LEFT: Branding ─── -->
+      <div class="hidden lg:block">
+        <div class="inline-flex items-center gap-2 glass-blue text-blue-400 text-xs font-semibold px-4 py-2 rounded-full mb-8">
+          <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+          Join 50,000+ professionals
+        </div>
+        <h1 class="text-5xl font-black text-white leading-tight mb-5">
+          Welcome back to<br/><span class="gradient-text">HireHub</span>
+        </h1>
+        <p class="text-gray-400 leading-relaxed mb-10">
+          Your next big opportunity is waiting. Log in to continue your journey — whether you're finding talent or finding a job.
+        </p>
+
+        <!-- Testimonial -->
+        <div class="glass rounded-2xl p-6 border border-white/5">
+          <div class="flex gap-1 mb-3">
+            <i class="fa-solid fa-star text-yellow-400 text-xs"></i>
+            <i class="fa-solid fa-star text-yellow-400 text-xs"></i>
+            <i class="fa-solid fa-star text-yellow-400 text-xs"></i>
+            <i class="fa-solid fa-star text-yellow-400 text-xs"></i>
+            <i class="fa-solid fa-star text-yellow-400 text-xs"></i>
+          </div>
+          <p class="text-gray-300 text-sm leading-relaxed mb-4">
+            "I landed my dream job at a top startup within 2 weeks of joining HireHub. The process was seamless and the notifications kept me updated every step."
+          </p>
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center text-xs font-bold text-white">RK</div>
+            <div>
+              <p class="text-white text-sm font-medium">Rahul Kumar</p>
+              <p class="text-gray-500 text-xs">Software Engineer at Razorpay</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── RIGHT: Login Form ─── -->
+      <div class="glass rounded-3xl p-8 md:p-10 border border-white/5 w-full max-w-md mx-auto lg:mx-0">
+        <h2 class="text-2xl font-bold text-white mb-1">Login to your account</h2>
+        <p class="text-gray-400 text-sm mb-8">Enter your credentials to continue</p>
+
+        <!-- Registration success banner -->
+        <div id="success-banner" style="display:none;" class="mb-5 bg-green-500/10 border border-green-500/30 rounded-xl p-3 flex items-center gap-3">
+          <i class="fa-solid fa-circle-check text-green-400"></i>
+          <span class="text-green-300 text-sm">Account created! Login to continue.</span>
+        </div>
+
+        <!-- Error message -->
+        <div class="error-msg mb-5" id="error-msg">
+          <i class="fa-solid fa-circle-exclamation mr-2"></i>
+          <span id="error-text">Invalid credentials. Please try again.</span>
+        </div>
+
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-5">
+
+          <!-- Email/Phone -->
+          <div>
+            <label class="block text-xs font-medium text-gray-400 mb-2">Email or Phone</label>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-envelope input-icon"></i>
+              <input id="email" type="text" class="input-field with-icon" placeholder="you@email.com or 9876543210" required autocomplete="email" />
+            </div>
+          </div>
+
+          <!-- Password -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-medium text-gray-400">Password</label>
+              <a href="#" class="text-xs text-blue-400 hover:text-blue-300 transition-colors">Forgot password?</a>
+            </div>
+            <div class="input-wrapper">
+              <i class="fa-solid fa-lock input-icon"></i>
+              <input id="password" type="password" class="input-field with-icon" placeholder="••••••••" required autocomplete="current-password" style="padding-right: 44px;" />
+              <span class="toggle-pass" onclick="togglePassword()">
+                <i id="eye-icon" class="fa-solid fa-eye"></i>
+              </span>
+            </div>
+          </div>
+
+          <!-- Remember me -->
+          <div class="flex items-center gap-3">
+            <input type="checkbox" id="remember" class="w-4 h-4 rounded border-gray-600 bg-white/5 accent-blue-500" />
+            <label for="remember" class="text-sm text-gray-400 cursor-pointer">Keep me logged in</label>
+          </div>
+
+          <!-- Submit -->
+          <button id="submit-btn" type="submit" class="btn-primary w-full text-white font-semibold py-4 rounded-xl text-sm flex items-center justify-center gap-2">
+            <span id="btn-text">Login to HireHub</span>
+            <i id="btn-icon" class="fa-solid fa-arrow-right text-xs"></i>
+          </button>
+
+        </form>
+
+        <!-- Divider -->
+        <div class="flex items-center gap-3 my-6">
+          <div class="flex-1 h-px bg-white/5"></div>
+          <span class="text-gray-600 text-xs">or</span>
+          <div class="flex-1 h-px bg-white/5"></div>
+        </div>
+
+        <!-- Sign up link -->
+        <p class="text-center text-sm text-gray-400">
+          New to HireHub?
+          <a href="register.html" class="text-blue-400 font-semibold hover:text-blue-300 transition-colors ml-1">Create an account →</a>
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const BASE_URL = "http://localhost:8080/api";
+
+    // Show registration success banner if redirected from register page
+    if (new URLSearchParams(window.location.search).get('registered') === '1') {
+      document.getElementById('success-banner').style.display = 'flex';
+    }
+
+    // Only auto-redirect if BOTH token AND role exist.
+    // Never redirect on role alone — that causes the login↔dashboard infinite loop.
+    const _token = localStorage.getItem("token");
+    const _role  = localStorage.getItem("role");
+    if (_token && _role === "USER")      window.location.href = "dashboard.html";
+    if (_token && _role === "RECRUITER") window.location.href = "recruiter-dashboard.html";
+    if (_token && _role === "ADMIN")     window.location.href = "admin-dashboard.html";
+
+    function togglePassword() {
+      const input = document.getElementById("password");
+      const icon = document.getElementById("eye-icon");
+      if (input.type === "password") {
+        input.type = "text";
+        icon.className = "fa-solid fa-eye-slash";
+      } else {
+        input.type = "password";
+        icon.className = "fa-solid fa-eye";
+      }
+    }
+
+    function showError(msg) {
+      const box = document.getElementById("error-msg");
+      document.getElementById("error-text").textContent = msg;
+      box.style.display = "block";
+    }
+
+    function hideError() {
+      document.getElementById("error-msg").style.display = "none";
+    }
+
+    async function handleLogin(event) {
+      event.preventDefault();
+      hideError();
+
+      const emailOrPhone = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const btn = document.getElementById("submit-btn");
+      const btnText = document.getElementById("btn-text");
+      const btnIcon = document.getElementById("btn-icon");
+
+      // Loading state
+      btn.disabled = true;
+      btnText.textContent = "Logging in...";
+      btnIcon.className = "fa-solid fa-spinner fa-spin text-xs";
+
+      try {
+        const response = await fetch(BASE_URL + "/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ emailOrPhone, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          // Persist full session
+          localStorage.setItem("token",  data.token);
+          localStorage.setItem("userId", data.userId);
+          localStorage.setItem("role",   data.role);
+          localStorage.setItem("name",   data.name);
+
+          btnText.textContent  = "Success!";
+          btnIcon.className    = "fa-solid fa-check text-xs";
+          btn.style.background = "linear-gradient(135deg,#059669,#10B981)";
+
+          // If coming from registration (?registered=1), always go to profile-setup first.
+          // Otherwise route to the correct dashboard by role.
+          const isNewUser = new URLSearchParams(window.location.search).get('registered') === '1';
+
+          setTimeout(() => {
+            if (isNewUser) {
+              window.location.href = "profile-setup.html";
+            } else if (data.role === "RECRUITER") {
+              window.location.href = "recruiter-dashboard.html";
+            } else if (data.role === "ADMIN") {
+              window.location.href = "admin-dashboard.html";
+            } else {
+              window.location.href = "dashboard.html";
+            }
+          }, 600);
+
+
+        } else {
+          showError(data.message || "Invalid email/phone or password.");
+          btn.disabled = false;
+          btnText.textContent = "Login to HireHub";
+          btnIcon.className = "fa-solid fa-arrow-right text-xs";
+        }
+
+      } catch (err) {
+        showError("Cannot connect to server. Make sure the backend is running.");
+        btn.disabled = false;
+        btnText.textContent = "Login to HireHub";
+        btnIcon.className = "fa-solid fa-arrow-right text-xs";
+      }
+    }
+  </script>
+
+</body>
+</html>

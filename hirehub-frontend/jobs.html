@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Browse Jobs — HireHub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']}}}}</script>
+  <style>
+    body{background:#060B18;font-family:'Inter',sans-serif;}
+    .glass{background:rgba(255,255,255,0.04);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.08);}
+    .glass-blue{background:rgba(37,99,235,0.12);border:1px solid rgba(37,99,235,0.25);}
+    .btn-primary{background:linear-gradient(135deg,#2563EB,#7C3AED);transition:all 0.3s;}
+    .btn-primary:hover{opacity:0.9;transform:translateY(-1px);}
+    .input-field{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:10px 14px;color:white;width:100%;font-size:13px;outline:none;transition:border-color 0.2s;}
+    .input-field:focus{border-color:rgba(37,99,235,0.5);}
+    .input-field::placeholder{color:#4B5563;}
+    .job-card{transition:all 0.25s;cursor:pointer;}
+    .job-card:hover{transform:translateY(-3px);border-color:rgba(37,99,235,0.4)!important;box-shadow:0 16px 40px rgba(0,0,0,0.4);}
+    .filter-chip{border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;transition:all 0.2s;color:#9CA3AF;background:rgba(255,255,255,0.02);}
+    .filter-chip.active,.filter-chip:hover{border-color:rgba(37,99,235,0.5);color:#60A5FA;background:rgba(37,99,235,0.1);}
+    .status-badge{padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;}
+    ::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:#0A0F1E;}::-webkit-scrollbar-thumb{background:#2563EB;border-radius:3px;}
+    .skeleton{background:linear-gradient(90deg,rgba(255,255,255,0.04) 25%,rgba(255,255,255,0.07) 50%,rgba(255,255,255,0.04) 75%);background-size:400% 100%;animation:shimmer 1.4s infinite;}
+    @keyframes shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
+  </style>
+</head>
+<body class="text-gray-100 min-h-screen">
+
+<!-- NAVBAR -->
+<nav class="sticky top-0 z-50 glass border-b border-white/5 px-6 py-4 flex items-center justify-between">
+  <a href="index.html" class="flex items-center gap-2">
+    <div class="w-8 h-8 rounded-lg btn-primary flex items-center justify-center"><i class="fa-solid fa-briefcase text-white text-sm"></i></div>
+    <span class="text-xl font-bold text-white">Hire<span class="text-blue-500">Hub</span></span>
+  </a>
+  <div class="hidden md:flex items-center gap-6">
+    <a href="jobs.html" class="text-white text-sm font-medium">Browse Jobs</a>
+    <a href="dashboard.html" class="text-gray-400 text-sm hover:text-white transition-colors" id="nav-dashboard">Dashboard</a>
+  </div>
+  <div class="flex items-center gap-3">
+    <span class="text-sm text-gray-400" id="nav-user"></span>
+    <button onclick="logout()" class="glass border border-white/10 text-gray-400 text-xs px-4 py-2 rounded-lg hover:text-white transition-colors">Logout</button>
+  </div>
+</nav>
+
+<div class="max-w-7xl mx-auto px-6 py-8 flex gap-8">
+
+  <!-- ═══ SIDEBAR FILTERS ═══ -->
+  <aside class="hidden lg:block w-64 flex-shrink-0">
+    <div class="glass rounded-2xl p-6 border border-white/5 sticky top-24">
+      <h3 class="text-white font-semibold text-sm mb-5 flex items-center justify-between">
+        Filters <button onclick="clearFilters()" class="text-blue-400 text-xs font-normal hover:text-blue-300">Clear all</button>
+      </h3>
+
+      <!-- Category -->
+      <div class="mb-5">
+        <p class="text-gray-400 text-xs font-medium mb-3 uppercase tracking-wider">Category</p>
+        <div class="space-y-1" id="category-filters">
+          <div class="filter-chip active" onclick="filterByCategory(this,'')">All Categories</div>
+          <div class="filter-chip" onclick="filterByCategory(this,'Technology')">Technology</div>
+          <div class="filter-chip" onclick="filterByCategory(this,'Finance')">Finance</div>
+          <div class="filter-chip" onclick="filterByCategory(this,'Marketing')">Marketing</div>
+          <div class="filter-chip" onclick="filterByCategory(this,'Design')">Design</div>
+          <div class="filter-chip" onclick="filterByCategory(this,'Sales')">Sales</div>
+          <div class="filter-chip" onclick="filterByCategory(this,'HR')">Human Resources</div>
+        </div>
+      </div>
+
+      <!-- Location -->
+      <div class="mb-5">
+        <p class="text-gray-400 text-xs font-medium mb-3 uppercase tracking-wider">Location</p>
+        <div class="input-wrapper relative">
+          <i class="fa-solid fa-location-dot absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-xs"></i>
+          <input id="location-filter" type="text" class="input-field" style="padding-left:28px;" placeholder="City or Remote" oninput="applyFilters()"/>
+        </div>
+      </div>
+
+      <!-- Salary -->
+      <div class="mb-5">
+        <p class="text-gray-400 text-xs font-medium mb-3 uppercase tracking-wider">Min. Salary (LPA)</p>
+        <input id="salary-filter" type="range" min="0" max="30" step="2" value="0" class="w-full accent-blue-500" oninput="updateSalaryLabel(this.value);applyFilters()"/>
+        <div class="flex justify-between text-xs text-gray-500 mt-1">
+          <span>₹0</span><span id="salary-label">Any</span><span>₹30L</span>
+        </div>
+      </div>
+
+      <!-- Job Type -->
+      <div>
+        <p class="text-gray-400 text-xs font-medium mb-3 uppercase tracking-wider">Job Type</p>
+        <div class="space-y-1">
+          <div class="filter-chip active" onclick="filterByType(this,'')">All Types</div>
+          <div class="filter-chip" onclick="filterByType(this,'Full-time')">Full-time</div>
+          <div class="filter-chip" onclick="filterByType(this,'Part-time')">Part-time</div>
+          <div class="filter-chip" onclick="filterByType(this,'Remote')">Remote</div>
+          <div class="filter-chip" onclick="filterByType(this,'Internship')">Internship</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <div class="flex-1 min-w-0">
+
+    <!-- Search Bar -->
+    <div class="glass rounded-2xl p-3 flex gap-2 mb-6 border border-white/5">
+      <div class="flex items-center gap-2 flex-1 px-3">
+        <i class="fa-solid fa-magnifying-glass text-gray-500 text-sm"></i>
+        <input id="search-input" type="text" placeholder="Search jobs, skills, companies..." class="bg-transparent text-white text-sm flex-1 outline-none placeholder-gray-500" oninput="applyFilters()"/>
+      </div>
+      <button onclick="applyFilters()" class="btn-primary text-white text-sm font-semibold px-5 py-2.5 rounded-xl">Search</button>
+    </div>
+
+    <!-- Result header -->
+    <div class="flex items-center justify-between mb-5">
+      <p class="text-gray-400 text-sm"><span id="result-count" class="text-white font-semibold">—</span> jobs found</p>
+      <div class="flex items-center gap-2">
+        <span class="text-gray-500 text-xs">Sort:</span>
+        <select id="sort-select" onchange="applyFilters()" class="bg-transparent text-gray-300 text-xs outline-none border border-white/10 rounded-lg px-3 py-1.5">
+          <option value="newest" class="bg-gray-900">Newest</option>
+          <option value="salary" class="bg-gray-900">Highest Salary</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Recruiter: Post Job CTA -->
+    <div id="recruiter-cta" class="hidden glass-blue rounded-2xl p-5 flex items-center justify-between mb-6 border border-blue-500/20">
+      <div><p class="text-white font-semibold text-sm">Looking to hire?</p><p class="text-gray-400 text-xs">Post a job and reach thousands of candidates</p></div>
+      <a href="recruiter-dashboard.html#post-job" class="btn-primary text-white text-xs font-semibold px-4 py-2.5 rounded-xl whitespace-nowrap">+ Post a Job</a>
+    </div>
+
+    <!-- Job Cards -->
+    <div id="job-grid" class="space-y-3">
+      <!-- Skeleton -->
+      <div class="glass rounded-2xl p-6 border border-white/5 skeleton h-36"></div>
+      <div class="glass rounded-2xl p-6 border border-white/5 skeleton h-36"></div>
+      <div class="glass rounded-2xl p-6 border border-white/5 skeleton h-36"></div>
+      <div class="glass rounded-2xl p-6 border border-white/5 skeleton h-36"></div>
+    </div>
+
+    <!-- Empty state -->
+    <div id="empty-state" class="hidden text-center py-20">
+      <i class="fa-solid fa-briefcase text-gray-700 text-5xl mb-4"></i>
+      <p class="text-gray-400 font-medium">No jobs found</p>
+      <p class="text-gray-600 text-sm mt-1">Try adjusting your search or filters</p>
+      <button onclick="clearFilters()" class="btn-primary text-white text-sm font-medium px-5 py-2.5 rounded-xl mt-5">Clear Filters</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const BASE_URL = "http://localhost:8080/api";
+  let allJobs = [];
+  let activeCategory = '';
+  let activeType = '';
+
+  // Auth check
+  const token = localStorage.getItem("token");
+  const role = localStorage.getItem("role");
+  const name = localStorage.getItem("name");
+  if (!token) { window.location.href = "login.html"; }
+  if (name) document.getElementById("nav-user").textContent = `Hi, ${name.split(' ')[0]} 👋`;
+  if (role === "RECRUITER") {
+    document.getElementById("recruiter-cta").classList.remove("hidden");
+    document.getElementById("nav-dashboard").href = "recruiter-dashboard.html";
+    document.getElementById("nav-dashboard").textContent = "My Dashboard";
+  }
+
+  function logout() { localStorage.clear(); window.location.href = "login.html"; }
+
+  const cardColors = ["from-blue-600 to-indigo-600","from-purple-600 to-pink-600","from-green-600 to-teal-600","from-orange-500 to-red-500","from-cyan-600 to-blue-600","from-pink-600 to-rose-600"];
+
+  async function loadJobs() {
+    try {
+      const res = await fetch(BASE_URL + "/jobs", { headers: { Authorization: "Bearer " + token } });
+      if (!res.ok) throw new Error();
+      allJobs = await res.json();
+    } catch {
+      allJobs = generateFallbackJobs();
+    }
+    // Check URL search param
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("search")) document.getElementById("search-input").value = params.get("search");
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const q = document.getElementById("search-input").value.toLowerCase();
+    const loc = document.getElementById("location-filter").value.toLowerCase();
+    const minSalary = parseInt(document.getElementById("salary-filter").value);
+    const sort = document.getElementById("sort-select").value;
+
+    let filtered = allJobs.filter(j => {
+      const matchQ = !q || j.title?.toLowerCase().includes(q) || j.description?.toLowerCase().includes(q) || j.company?.name?.toLowerCase().includes(q);
+      const matchLoc = !loc || j.location?.toLowerCase().includes(loc);
+      const matchCat = !activeCategory || j.category?.name === activeCategory;
+      const matchSalary = minSalary === 0 || (j.salary && j.salary / 100000 >= minSalary);
+      const matchType = !activeType || j.location?.toLowerCase().includes(activeType.toLowerCase());
+      return matchQ && matchLoc && matchCat && matchSalary && matchType;
+    });
+
+    if (sort === "salary") filtered.sort((a, b) => (b.salary || 0) - (a.salary || 0));
+
+    renderJobs(filtered);
+  }
+
+  function renderJobs(jobs) {
+    document.getElementById("result-count").textContent = jobs.length;
+    const grid = document.getElementById("job-grid");
+    const empty = document.getElementById("empty-state");
+
+    if (jobs.length === 0) { grid.innerHTML = ""; empty.classList.remove("hidden"); return; }
+    empty.classList.add("hidden");
+
+    const appliedJobs = JSON.parse(localStorage.getItem("appliedJobs") || "[]");
+
+    grid.innerHTML = jobs.map((job, i) => {
+      const isApplied = appliedJobs.includes(job.id);
+      const daysAgo = job.createdAt ? Math.floor((new Date() - new Date(job.createdAt)) / 86400000) : 0;
+      const timeLabel = daysAgo === 0 ? "Today" : daysAgo === 1 ? "Yesterday" : `${daysAgo}d ago`;
+
+      return `
+      <a href="job-detail.html?id=${job.id}" class="job-card glass rounded-2xl p-6 border border-white/5 flex gap-5 items-start block hover:no-underline">
+        <div class="w-12 h-12 bg-gradient-to-br ${cardColors[i % 6]} rounded-xl flex items-center justify-center flex-shrink-0 text-lg font-bold text-white">
+          ${job.company?.name?.charAt(0) || 'H'}
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-start justify-between gap-4 mb-1">
+            <h3 class="text-white font-semibold text-base">${job.title}</h3>
+            ${isApplied ? `<span class="status-badge bg-green-500/15 text-green-400 flex-shrink-0">✓ Applied</span>` : `<span class="text-gray-500 text-xs flex-shrink-0">${timeLabel}</span>`}
+          </div>
+          <p class="text-gray-400 text-sm mb-3">${job.company?.name || 'Company'}</p>
+          <p class="text-gray-500 text-xs leading-relaxed mb-3 line-clamp-1">${job.description || ''}</p>
+          <div class="flex flex-wrap gap-2">
+            ${job.location ? `<span class="text-xs text-gray-400 bg-white/5 px-3 py-1 rounded-full"><i class="fa-solid fa-location-dot mr-1 text-xs"></i>${job.location}</span>` : ''}
+            ${job.salary ? `<span class="text-xs text-green-400 bg-green-500/10 px-3 py-1 rounded-full">₹${(job.salary/100000).toFixed(1)}L/yr</span>` : ''}
+            ${job.category ? `<span class="text-xs text-purple-400 bg-purple-500/10 px-3 py-1 rounded-full">${job.category.name}</span>` : ''}
+          </div>
+        </div>
+        ${role !== "RECRUITER" ? `<button onclick="event.preventDefault();applyToJob(${job.id},this)" class="${isApplied ? 'opacity-50 cursor-not-allowed' : 'btn-primary'} text-white text-xs font-semibold px-4 py-2.5 rounded-xl flex-shrink-0" ${isApplied?'disabled':''}>${isApplied ? 'Applied' : 'Apply'}</button>` : ''}
+      </a>`;
+    }).join('');
+  }
+
+  async function applyToJob(jobId, btn) {
+    const userId = localStorage.getItem("userId");
+    if (!userId) { window.location.href = "login.html"; return; }
+    btn.disabled = true; btn.textContent = "Applying...";
+    try {
+      const res = await fetch(`${BASE_URL}/applications/apply?userId=${userId}&jobId=${jobId}`, { method: "POST", headers: { Authorization: "Bearer " + token } });
+      if (res.ok) {
+        btn.textContent = "✓ Applied"; btn.className = "opacity-50 cursor-not-allowed text-white text-xs font-semibold px-4 py-2.5 rounded-xl flex-shrink-0 bg-green-600";
+        const applied = JSON.parse(localStorage.getItem("appliedJobs") || "[]");
+        applied.push(jobId); localStorage.setItem("appliedJobs", JSON.stringify(applied));
+      } else { btn.textContent = "Failed"; btn.disabled = false; }
+    } catch { btn.textContent = "Error"; btn.disabled = false; }
+  }
+
+  function filterByCategory(el, cat) {
+    activeCategory = cat;
+    document.querySelectorAll("#category-filters .filter-chip").forEach(c => c.classList.remove("active"));
+    el.classList.add("active"); applyFilters();
+  }
+  function filterByType(el, type) {
+    activeType = type;
+    el.closest("div").querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+    el.classList.add("active"); applyFilters();
+  }
+  function clearFilters() {
+    activeCategory = ''; activeType = '';
+    document.getElementById("search-input").value = "";
+    document.getElementById("location-filter").value = "";
+    document.getElementById("salary-filter").value = 0;
+    document.getElementById("salary-label").textContent = "Any";
+    document.querySelectorAll(".filter-chip").forEach(c => c.classList.remove("active"));
+    document.querySelectorAll(".filter-chip:first-child").forEach(c => c.classList.add("active"));
+    applyFilters();
+  }
+  function updateSalaryLabel(val) { document.getElementById("salary-label").textContent = val == 0 ? "Any" : `₹${val}L+`; }
+
+  function generateFallbackJobs() {
+    return [
+      {id:1,title:"Senior Frontend Developer",company:{name:"TechCorp"},location:"Bangalore",salary:1800000,description:"Build great products with modern web technologies.",category:{name:"Technology"}},
+      {id:2,title:"Product Manager",company:{name:"Growfast"},location:"Mumbai",salary:2200000,description:"Lead product strategy at a fast-paced startup.",category:{name:"Product"}},
+      {id:3,title:"UX Designer",company:{name:"DesignLab"},location:"Remote",salary:1200000,description:"Create beautiful, intuitive experiences for web and mobile.",category:{name:"Design"}},
+      {id:4,title:"Backend Engineer",company:{name:"CloudSoft"},location:"Hyderabad",salary:1600000,description:"Build scalable APIs with Java and Spring Boot.",category:{name:"Technology"}},
+      {id:5,title:"Marketing Manager",company:{name:"BrandX"},location:"Delhi",salary:1000000,description:"Drive campaigns and lead a high-energy marketing team.",category:{name:"Marketing"}},
+      {id:6,title:"Data Analyst",company:{name:"DataNova"},location:"Pune",salary:1400000,description:"Turn data into insights that shape business decisions.",category:{name:"Finance"}},
+      {id:7,title:"DevOps Engineer",company:{name:"Infra Inc"},location:"Chennai",salary:1900000,description:"Manage cloud infrastructure and CI/CD pipelines.",category:{name:"Technology"}},
+      {id:8,title:"Sales Executive",company:{name:"SalesForce"},location:"Bangalore",salary:900000,description:"Drive B2B sales and build client relationships.",category:{name:"Sales"}},
+    ];
+  }
+
+  async function loadCategories() {
+    try {
+      const res = await fetch(`${BASE_URL}/categories`);
+      if (!res.ok) return;
+      const categories = await res.json();
+      const container = document.getElementById("category-filters");
+      if (container && categories.length > 0) {
+        container.innerHTML = '<div class="filter-chip active" onclick="filterByCategory(this,\'\')">All Categories</div>' +
+          categories.map(c => `<div class="filter-chip" onclick="filterByCategory(this,'${c.name}')">${c.name}</div>`).join('');
+      }
+    } catch {}
+  }
+
+  loadCategories();
+  loadJobs();
+</script>
+</body>
+</html>

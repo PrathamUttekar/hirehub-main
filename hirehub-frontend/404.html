@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Page Not Found — HireHub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']}}}}</script>
+  <style>
+    body{background:#060B18;font-family:'Inter',sans-serif;}
+    .glass{background:rgba(255,255,255,0.04);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.08);}
+    .btn-primary{background:linear-gradient(135deg,#2563EB,#7C3AED);transition:all 0.3s;}
+    .btn-primary:hover{opacity:0.9;transform:translateY(-2px);box-shadow:0 8px 24px rgba(37,99,235,0.4);}
+    .gradient-text{background:linear-gradient(135deg,#60A5FA,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+    @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+    .float{animation:float 4s ease-in-out infinite;}
+    @keyframes fadeUp{0%{opacity:0;transform:translateY(24px)}100%{opacity:1;transform:translateY(0)}}
+    .fade-up{animation:fadeUp 0.6s ease forwards;}
+    .fade-up-2{animation:fadeUp 0.6s 0.15s ease both;}
+    .fade-up-3{animation:fadeUp 0.6s 0.3s ease both;}
+  </style>
+</head>
+<body class="text-gray-100 min-h-screen flex flex-col">
+
+  <nav class="px-6 py-5">
+    <a href="index.html" class="flex items-center gap-2 w-fit">
+      <div class="w-8 h-8 rounded-lg btn-primary flex items-center justify-center"><i class="fa-solid fa-briefcase text-white text-sm"></i></div>
+      <span class="text-xl font-bold text-white">Hire<span class="text-blue-500">Hub</span></span>
+    </a>
+  </nav>
+
+  <div class="flex-1 flex items-center justify-center px-6 py-10 relative overflow-hidden">
+    <!-- Blobs -->
+    <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-600/8 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-72 h-72 bg-purple-600/8 rounded-full blur-3xl pointer-events-none"></div>
+
+    <div class="text-center relative z-10 max-w-lg">
+
+      <!-- 404 Number -->
+      <div class="float mb-6">
+        <span class="text-[120px] md:text-[160px] font-black gradient-text leading-none">404</span>
+      </div>
+
+      <h1 class="text-3xl font-bold text-white mb-3 fade-up">Page Not Found</h1>
+      <p class="text-gray-400 leading-relaxed mb-8 fade-up-2">
+        Looks like this page took a wrong turn. The URL might be outdated, mistyped, or this page simply doesn't exist.
+      </p>
+
+      <!-- Actions -->
+      <div class="flex flex-col sm:flex-row gap-3 justify-center fade-up-3">
+        <a href="index.html" class="btn-primary text-white font-semibold px-6 py-3 rounded-xl text-sm flex items-center justify-center gap-2">
+          <i class="fa-solid fa-house text-xs"></i> Go to Home
+        </a>
+        <a href="jobs.html" class="glass border border-white/10 text-white font-semibold px-6 py-3 rounded-xl text-sm hover:border-blue-500/30 transition-colors flex items-center justify-center gap-2">
+          <i class="fa-solid fa-magnifying-glass text-xs"></i> Browse Jobs
+        </a>
+        <button onclick="history.back()" class="glass border border-white/10 text-gray-400 font-semibold px-6 py-3 rounded-xl text-sm hover:text-white transition-colors flex items-center justify-center gap-2">
+          <i class="fa-solid fa-arrow-left text-xs"></i> Go Back
+        </button>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="mt-10 glass rounded-2xl p-5 border border-white/5">
+        <p class="text-gray-500 text-xs mb-4">You might be looking for...</p>
+        <div class="grid grid-cols-2 gap-2">
+          <a href="login.html" class="text-blue-400 text-sm hover:text-white transition-colors flex items-center gap-2 p-2 rounded-lg hover:bg-white/5"><i class="fa-solid fa-right-to-bracket w-4"></i> Login</a>
+          <a href="register.html" class="text-blue-400 text-sm hover:text-white transition-colors flex items-center gap-2 p-2 rounded-lg hover:bg-white/5"><i class="fa-solid fa-user-plus w-4"></i> Register</a>
+          <a href="dashboard.html" class="text-blue-400 text-sm hover:text-white transition-colors flex items-center gap-2 p-2 rounded-lg hover:bg-white/5"><i class="fa-solid fa-gauge w-4"></i> Dashboard</a>
+          <a href="insights.html" class="text-blue-400 text-sm hover:text-white transition-colors flex items-center gap-2 p-2 rounded-lg hover:bg-white/5"><i class="fa-solid fa-chart-line w-4"></i> Insights</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="text-center py-5 text-gray-600 text-xs">
+    © 2026 HireHub. All rights reserved.
+  </footer>
+</body>
+</html>

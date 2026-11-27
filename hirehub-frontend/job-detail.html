@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Job Details — HireHub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']}}}}</script>
+  <style>
+    body{background:#060B18;font-family:'Inter',sans-serif;}
+    .glass{background:rgba(255,255,255,0.04);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.08);}
+    .glass-blue{background:rgba(37,99,235,0.12);border:1px solid rgba(37,99,235,0.25);}
+    .btn-primary{background:linear-gradient(135deg,#2563EB,#7C3AED);transition:all 0.3s;}
+    .btn-primary:hover:not(:disabled){opacity:0.9;transform:translateY(-1px);box-shadow:0 8px 24px rgba(37,99,235,0.4);}
+    ::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:#0A0F1E;}::-webkit-scrollbar-thumb{background:#2563EB;border-radius:3px;}
+  </style>
+</head>
+<body class="text-gray-100 min-h-screen">
+
+<!-- NAVBAR -->
+<nav class="sticky top-0 z-50 glass border-b border-white/5 px-6 py-4 flex items-center justify-between">
+  <a href="index.html" class="flex items-center gap-2">
+    <div class="w-8 h-8 rounded-lg btn-primary flex items-center justify-center"><i class="fa-solid fa-briefcase text-white text-sm"></i></div>
+    <span class="text-xl font-bold text-white">Hire<span class="text-blue-500">Hub</span></span>
+  </a>
+  <a href="jobs.html" class="text-gray-400 text-sm hover:text-white transition-colors flex items-center gap-2">
+    <i class="fa-solid fa-arrow-left text-xs"></i> Back to Jobs
+  </a>
+</nav>
+
+<div class="max-w-5xl mx-auto px-6 py-10">
+  <!-- Loading -->
+  <div id="loading-state" class="text-center py-20">
+    <i class="fa-solid fa-spinner fa-spin text-blue-400 text-3xl mb-4"></i>
+    <p class="text-gray-400">Loading job details...</p>
+  </div>
+
+  <!-- Error -->
+  <div id="error-state" class="hidden text-center py-20">
+    <i class="fa-solid fa-circle-exclamation text-red-400 text-4xl mb-4"></i>
+    <p class="text-white font-medium mb-2">Job not found</p>
+    <p class="text-gray-400 text-sm mb-5">This job may have been removed or the link is invalid.</p>
+    <a href="jobs.html" class="btn-primary text-white text-sm font-medium px-5 py-2.5 rounded-xl inline-block">Browse All Jobs</a>
+  </div>
+
+  <!-- Job Content -->
+  <div id="job-content" class="hidden grid lg:grid-cols-3 gap-8">
+
+    <!-- Main Column -->
+    <div class="lg:col-span-2 space-y-6">
+      <!-- Header Card -->
+      <div class="glass rounded-2xl p-8 border border-white/5">
+        <div class="flex items-start gap-5 mb-6">
+          <div class="w-16 h-16 bg-gradient-to-br from-blue-600 to-purple-600 rounded-2xl flex items-center justify-center text-2xl font-black flex-shrink-0" id="company-logo">H</div>
+          <div class="flex-1">
+            <h1 class="text-2xl font-bold text-white mb-1" id="job-title">—</h1>
+            <p class="text-blue-400 font-medium" id="company-name">—</p>
+          </div>
+          <span class="glass-blue text-blue-400 text-xs font-semibold px-3 py-1.5 rounded-full">Hiring</span>
+        </div>
+
+        <!-- Meta tags -->
+        <div class="flex flex-wrap gap-3 mb-6">
+          <span class="flex items-center gap-2 text-sm text-gray-300 bg-white/5 px-4 py-2 rounded-full" id="job-location"><i class="fa-solid fa-location-dot text-blue-400 text-xs"></i>—</span>
+          <span class="flex items-center gap-2 text-sm text-green-400 bg-green-500/10 px-4 py-2 rounded-full" id="job-salary"><i class="fa-solid fa-indian-rupee-sign text-xs"></i>—</span>
+          <span class="flex items-center gap-2 text-sm text-purple-400 bg-purple-500/10 px-4 py-2 rounded-full" id="job-category"><i class="fa-solid fa-tag text-xs"></i>—</span>
+        </div>
+
+        <!-- Apply button (candidate) -->
+        <div id="apply-section">
+          <button id="apply-btn" onclick="applyJob()" class="btn-primary text-white font-bold px-8 py-4 rounded-xl text-sm flex items-center gap-3 w-full sm:w-auto justify-center">
+            <i class="fa-solid fa-paper-plane"></i> Apply Now
+          </button>
+          <p class="text-gray-500 text-xs mt-2">Your profile & resume will be shared with the recruiter</p>
+        </div>
+
+        <!-- Recruiter action (view applicants) -->
+        <div id="recruiter-section" class="hidden">
+          <a href="recruiter-dashboard.html" class="glass-blue text-blue-400 font-semibold px-6 py-3 rounded-xl text-sm inline-flex items-center gap-2 border border-blue-500/20">
+            <i class="fa-solid fa-users"></i> View Applicants for this Job
+          </a>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="glass rounded-2xl p-8 border border-white/5">
+        <h2 class="text-white font-bold text-lg mb-5">Job Description</h2>
+        <div id="job-description" class="text-gray-300 text-sm leading-relaxed space-y-3">—</div>
+      </div>
+    </div>
+
+    <!-- Sidebar -->
+    <div class="space-y-5">
+      <!-- Company Card -->
+      <div class="glass rounded-2xl p-6 border border-white/5">
+        <h3 class="text-white font-semibold mb-4">About the Company</h3>
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center font-bold text-sm" id="company-logo-sm">H</div>
+          <div><p class="text-white font-medium text-sm" id="company-name-sm">—</p><p class="text-gray-400 text-xs" id="company-location">—</p></div>
+        </div>
+        <p class="text-gray-400 text-xs leading-relaxed" id="company-description">—</p>
+      </div>
+
+      <!-- Job Details -->
+      <div class="glass rounded-2xl p-6 border border-white/5">
+        <h3 class="text-white font-semibold mb-4">Job Details</h3>
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between"><span class="text-gray-400">Location</span><span class="text-white" id="detail-location">—</span></div>
+          <div class="flex justify-between"><span class="text-gray-400">Salary</span><span class="text-green-400" id="detail-salary">—</span></div>
+          <div class="flex justify-between"><span class="text-gray-400">Category</span><span class="text-purple-400" id="detail-category">—</span></div>
+          <div class="flex justify-between"><span class="text-gray-400">Posted</span><span class="text-white" id="detail-posted">—</span></div>
+        </div>
+      </div>
+
+      <!-- Share / Back -->
+      <div class="glass rounded-2xl p-5 border border-white/5 text-center">
+        <p class="text-gray-400 text-xs mb-3">Share this job</p>
+        <div class="flex justify-center gap-3">
+          <button onclick="copyLink()" class="glass border border-white/10 text-gray-400 text-xs px-4 py-2 rounded-lg hover:text-white transition-colors"><i class="fa-solid fa-link mr-1"></i> Copy Link</button>
+          <a href="jobs.html" class="glass border border-white/10 text-gray-400 text-xs px-4 py-2 rounded-lg hover:text-white transition-colors"><i class="fa-solid fa-arrow-left mr-1"></i> All Jobs</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const BASE_URL = "http://localhost:8080/api";
+  const token = localStorage.getItem("token");
+  const userId = localStorage.getItem("userId");
+  const role = localStorage.getItem("role");
+
+  if (!token) window.location.href = "login.html";
+
+  const jobId = new URLSearchParams(window.location.search).get("id");
+
+  async function loadJob() {
+    if (!jobId) { showError(); return; }
+    try {
+      const res = await fetch(`${BASE_URL}/jobs/${jobId}`, { headers: { Authorization: "Bearer " + token } });
+      if (!res.ok) throw new Error();
+      const job = await res.json();
+      renderJob(job);
+    } catch {
+      // Fallback: try to get from job list
+      try {
+        const res2 = await fetch(`${BASE_URL}/jobs`, { headers: { Authorization: "Bearer " + token } });
+        const jobs = await res2.json();
+        const job = jobs.find(j => j.id == jobId);
+        if (job) renderJob(job); else showError();
+      } catch { showError(); }
+    }
+  }
+
+  function renderJob(job) {
+    document.getElementById("loading-state").classList.add("hidden");
+    document.getElementById("job-content").classList.remove("hidden");
+    document.getElementById("job-content").classList.add("grid");
+
+    const companyInitial = job.company?.name?.charAt(0) || 'H';
+    document.title = `${job.title} — HireHub`;
+    document.getElementById("job-title").textContent = job.title;
+    document.getElementById("company-name").textContent = job.company?.name || 'Company';
+    document.getElementById("company-name-sm").textContent = job.company?.name || 'Company';
+    document.getElementById("company-logo").textContent = companyInitial;
+    document.getElementById("company-logo-sm").textContent = companyInitial;
+    document.getElementById("company-location").textContent = job.company?.location || '—';
+    document.getElementById("company-description").textContent = job.company?.description || 'A great company to work for.';
+    document.getElementById("job-location").innerHTML = `<i class="fa-solid fa-location-dot text-blue-400 text-xs"></i>${job.location || 'Not specified'}`;
+    document.getElementById("job-salary").innerHTML = `<i class="fa-solid fa-indian-rupee-sign text-xs"></i>${job.salary ? (job.salary/100000).toFixed(1)+'L/yr' : 'Not disclosed'}`;
+    document.getElementById("job-category").innerHTML = `<i class="fa-solid fa-tag text-xs"></i>${job.category?.name || 'General'}`;
+    document.getElementById("detail-location").textContent = job.location || '—';
+    document.getElementById("detail-salary").textContent = job.salary ? `₹${(job.salary/100000).toFixed(1)}L/yr` : 'Not disclosed';
+    document.getElementById("detail-category").textContent = job.category?.name || '—';
+    document.getElementById("detail-posted").textContent = job.createdAt ? new Date(job.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : '—';
+
+    // Format description
+    const desc = job.description || 'Exciting opportunity at a great company.';
+    document.getElementById("job-description").innerHTML = desc.split('\n').filter(l=>l.trim()).map(l=>`<p>${l}</p>`).join('') || `<p>${desc}</p>`;
+
+    // Role-based actions
+    const appliedJobs = JSON.parse(localStorage.getItem("appliedJobs") || "[]");
+    if (role === "RECRUITER" || role === "ADMIN") {
+      document.getElementById("apply-section").classList.add("hidden");
+      document.getElementById("recruiter-section").classList.remove("hidden");
+    } else if (appliedJobs.includes(parseInt(jobId))) {
+      document.getElementById("apply-btn").disabled = true;
+      document.getElementById("apply-btn").innerHTML = '<i class="fa-solid fa-check"></i> Already Applied';
+      document.getElementById("apply-btn").className = "bg-green-600/30 text-green-400 font-bold px-8 py-4 rounded-xl text-sm flex items-center gap-3 w-full sm:w-auto justify-center";
+    }
+  }
+
+  function showError() {
+    document.getElementById("loading-state").classList.add("hidden");
+    document.getElementById("error-state").classList.remove("hidden");
+  }
+
+  async function applyJob() {
+    if (!userId) { window.location.href = "login.html"; return; }
+    const btn = document.getElementById("apply-btn");
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Applying...';
+    try {
+      const res = await fetch(`${BASE_URL}/applications/apply?userId=${userId}&jobId=${jobId}`, { method: "POST", headers: { Authorization: "Bearer " + token } });
+      if (res.ok) {
+        btn.innerHTML = '<i class="fa-solid fa-check"></i> Applied Successfully!';
+        btn.className = "bg-green-600 text-white font-bold px-8 py-4 rounded-xl text-sm flex items-center gap-3 w-full sm:w-auto justify-center";
+        const applied = JSON.parse(localStorage.getItem("appliedJobs") || "[]");
+        applied.push(parseInt(jobId)); localStorage.setItem("appliedJobs", JSON.stringify(applied));
+      } else { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Apply Now'; alert("Failed to apply. Please try again."); }
+    } catch { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Apply Now'; }
+  }
+
+  function copyLink() {
+    navigator.clipboard.writeText(window.location.href).then(() => alert("Link copied! 📋"));
+  }
+
+  loadJob();
+</script>
+</body>
+</html>
